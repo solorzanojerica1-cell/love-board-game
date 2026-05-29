@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情侣大富翁｜房间管理后台</title>
+  <style>
+    :root{
+      --ink:#684252;
+      --line:#b87686;
+      --pink:#ffd8e2;
+      --blue:#dff1ff;
+      --yellow:#fff0b8;
+      --green:#e2f4d5;
+      --cream:#fff8ed;
+      --dark:#6a3f49;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255,216,226,.9), transparent 26%),
+        radial-gradient(circle at 85% 12%, rgba(223,241,255,.9), transparent 24%),
+        #fff5f7;
+      padding:14px;
+    }
+    .app{
+      max-width:960px;
+      margin:0 auto;
+      border:3px solid var(--line);
+      border-radius:30px;
+      background:#fffaf2;
+      box-shadow:0 12px 0 rgba(184,118,134,.18);
+      padding:16px;
+    }
+    header{text-align:center;margin-bottom:14px}
+    .badge{
+      display:inline-flex;
+      border:2px solid var(--line);
+      background:var(--pink);
+      border-radius:999px;
+      padding:7px 14px;
+      font-weight:950;
+      font-size:13px;
+      color:#744653;
+    }
+    h1{
+      margin:10px 0 4px;
+      font-size:clamp(32px,8vw,58px);
+      line-height:1;
+      color:#6a3f49;
+      text-shadow:3px 3px 0 #ffd6df;
+    }
+    p{line-height:1.65;font-weight:850;color:#8b5c67}
+    .panel{
+      border:3px solid var(--line);
+      border-radius:26px;
+      background:rgba(255,255,255,.86);
+      padding:14px;
+      margin:12px 0;
+      box-shadow:0 7px 0 rgba(184,118,134,.14);
+    }
+    .panel h2{margin:0 0 10px;font-size:20px;color:#5e3b45}
+    .grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .grid3{
+      display:grid;
+      grid-template-columns:1fr 1fr auto;
+      gap:10px;
+    }
+    label{
+      display:block;
+      font-size:12px;
+      font-weight:950;
+      color:#744653;
+      margin-bottom:6px;
+    }
+    input, textarea{
+      width:100%;
+      border:2px solid #d9a0ad;
+      border-radius:18px;
+      background:#fff;
+      padding:11px 13px;
+      font-family:inherit;
+      font-size:14px;
+      font-weight:900;
+      color:var(--ink);
+      outline:none;
+    }
+    textarea{min-height:115px;resize:vertical;line-height:1.5}
+    button{
+      border:2px solid var(--line);
+      border-radius:18px;
+      background:var(--pink);
+      color:#744653;
+      padding:10px 13px;
+      font-family:inherit;
+      font-weight:950;
+      cursor:pointer;
+      box-shadow:0 4px 0 rgba(184,118,134,.15);
+    }
+    button.dark{background:var(--dark);border-color:#7b4d56;color:#fff}
+    button.blue{background:var(--blue);border-color:#7196b7;color:#31526e}
+    button.green{background:var(--green);border-color:#7ea26d;color:#355f33}
+    button.yellow{background:var(--yellow);border-color:#b99b44;color:#6b5618}
+    button.danger{background:#ffe0e5;border-color:#b87686;color:#8b4c5d}
+    button:disabled{opacity:.6;cursor:not-allowed}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    .status{
+      border:2px dashed #dca3af;
+      background:#fff7fa;
+      border-radius:18px;
+      padding:11px 12px;
+      margin-top:10px;
+      font-size:13px;
+      font-weight:900;
+      line-height:1.6;
+      color:#8b5c67;
+      white-space:pre-wrap;
+      word-break:break-all;
+    }
+    .lock{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .lockBox{
+      width:min(430px,92vw);
+      border:3px solid var(--line);
+      border-radius:28px;
+      background:#fffaf2;
+      padding:18px;
+      box-shadow:0 12px 0 rgba(184,118,134,.18);
+      text-align:center;
+    }
+    .hidden{display:none}
+    .mini{font-size:12px;color:#9b6a75;margin:8px 0 0}
+    .card{
+      border:2px solid #d9a0ad;
+      border-radius:18px;
+      background:#fff;
+      padding:10px;
+      margin-top:8px;
+      font-size:13px;
+      font-weight:850;
+      line-height:1.6;
+      word-break:break-all;
+    }
+    @media(max-width:720px){
+      .grid,.grid3{grid-template-columns:1fr}
+      .app{padding:10px;border-radius:24px}
+    }
+  </style>
+</head>
+<body>
+  <div id="lock" class="lock">
+    <div class="lockBox">
+      <div class="badge">🔐 管理后台</div>
+      <h1>房间管理</h1>
+      <p>请输入后台口令后继续。</p>
+      <input id="adminKeyInput" placeholder="后台口令" type="password" />
+      <div class="row" style="justify-content:center">
+        <button class="dark" id="unlockBtn">进入后台</button>
+      </div>
+      <p class="mini">基础版口令在代码里，适合小范围试卖；正式售卖后建议升级为真正服务端后台。</p>
+    </div>
+  </div>
+
+  <div id="main" class="app hidden">
+    <header>
+      <div class="badge">🎲 情侣大富翁售卖后台</div>
+      <h1>房间生成器</h1>
+      <p>一键生成房间号和密码，复制给顾客。文案会提示顾客把链接复制到手机浏览器打开；每个房间最多绑定两台设备。</p>
+    </header>
+
+    <section class="panel">
+      <h2>① 生成新房间</h2>
+      <div class="grid">
+        <div>
+          <label>房间号</label>
+          <input id="roomInput" placeholder="例如 LOVE5208" />
+        </div>
+        <div>
+          <label>房间密码</label>
+          <input id="passwordInput" placeholder="例如 A7K9Q2" />
+        </div>
+      </div>
+      <div class="grid">
+        <div>
+          <label>顾客备注，可选</label>
+          <input id="noteInput" placeholder="例如 小红书顾客A / 订单001" />
+        </div>
+        <div>
+          <label>最多绑定设备数</label>
+          <input id="maxDevicesInput" value="2" type="number" min="1" max="4" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="blue" id="randomBtn">随机生成</button>
+        <button class="dark" id="createBtn">创建房间</button>
+        <button id="copyCustomerBtn">复制发给顾客</button>
+      </div>
+      <textarea id="customerText" readonly placeholder="创建后这里会出现可发给顾客的文字"></textarea>
+      <div id="createStatus" class="status">还没有创建房间。</div>
+    </section>
+
+    <section class="panel">
+      <h2>② 查询 / 管理房间</h2>
+      <div class="grid3">
+        <div>
+          <label>查询房间号</label>
+          <input id="queryRoomInput" placeholder="输入房间号" />
+        </div>
+        <div>
+          <label>新密码，可选</label>
+          <input id="newPasswordInput" placeholder="需要改密码时填写" />
+        </div>
+        <button class="dark" id="queryBtn">查询</button>
+      </div>
+      <div class="row">
+        <button class="green" id="resetGameBtn">重置游戏进度</button>
+        <button class="yellow" id="resetDevicesBtn">清空设备绑定</button>
+        <button class="blue" id="changePasswordBtn">修改密码</button>
+        <button class="danger" id="disableBtn">关闭房间</button>
+        <button class="green" id="enableBtn">重新开启</button>
+      </div>
+      <div id="queryStatus" class="status">输入房间号后可以查看绑定设备、状态和备注。</div>
+    </section>
+
+    <section class="panel">
+      <h2>③ 小提醒</h2>
+      <p class="mini">
+        这个后台是静态网页基础版：适合你早期自己用来生成房间、试卖、测试流程。因为 Firebase 目前还是测试读写规则，正式大量售卖前建议再升级成 Cloud Functions / Auth 后台，避免别人通过代码研究接口。
+      </p>
+    </section>
+  </div>
+
+  <div id="toast" class="status hidden" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:999;width:auto;max-width:86vw;background:#fff;"></div>
+
+  <script type="module">
+    const ADMIN_KEY = "AYU520";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5rcTMlGuyI59_ay48KvvxcigUCgNPL5Y",
+      authDomain: "love-board-game.firebaseapp.com",
+      databaseURL: "https://love-board-game-default-rtdb.firebaseio.com/",
+      projectId: "love-board-game",
+      storageBucket: "love-board-game.firebasestorage.app",
+      messagingSenderId: "910789988909",
+      appId: "1:910789988909:web:a73d0487efa0100ae35ea4"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      get,
+      set,
+      update,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const lock = document.getElementById("lock");
+    const main = document.getElementById("main");
+    const adminKeyInput = document.getElementById("adminKeyInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+
+    const roomInput = document.getElementById("roomInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const noteInput = document.getElementById("noteInput");
+    const maxDevicesInput = document.getElementById("maxDevicesInput");
+    const randomBtn = document.getElementById("randomBtn");
+    const createBtn = document.getElementById("createBtn");
+    const copyCustomerBtn = document.getElementById("copyCustomerBtn");
+    const customerText = document.getElementById("customerText");
+    const createStatus = document.getElementById("createStatus");
+
+    const queryRoomInput = document.getElementById("queryRoomInput");
+    const newPasswordInput = document.getElementById("newPasswordInput");
+    const queryBtn = document.getElementById("queryBtn");
+    const resetGameBtn = document.getElementById("resetGameBtn");
+    const resetDevicesBtn = document.getElementById("resetDevicesBtn");
+    const changePasswordBtn = document.getElementById("changePasswordBtn");
+    const disableBtn = document.getElementById("disableBtn");
+    const enableBtn = document.getElementById("enableBtn");
+    const queryStatus = document.getElementById("queryStatus");
+    const toast = document.getElementById("toast");
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 1800);
+    }
+
+    function sanitizeRoomId(roomId){
+      return (roomId || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+    }
+
+    async function hashPassword(password){
+      const text = String(password || "");
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function randomRoom(){
+      return "LOVE" + Math.floor(100000 + Math.random() * 900000);
+    }
+
+    function randomPassword(){
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for(let i=0;i<6;i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function randomToken(length=28){
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      let out = "";
+      const array = new Uint32Array(length);
+      crypto.getRandomValues(array);
+      for(let i=0;i<length;i++) out += chars[array[i] % chars.length];
+      return out;
+    }
+
+    function gameLink(roomId){
+      const base = location.origin + location.pathname.replace(/[^\/]*$/, "");
+      return base + "?room=" + encodeURIComponent(roomId);
+    }
+
+    function defaultRoomState(){
+      return {
+        players: [{ name:"玩家1", position:0 }, { name:"玩家2", position:0 }],
+        turn: 0,
+        dice: "?",
+        card: {
+          title: "欢迎来到情侣大富翁",
+          body: "输入你们的昵称，点击掷骰子开始。先到终点的小情侣获胜！",
+          type: "start"
+        },
+        history: [],
+        seats: { player0: null, player1: null },
+        roleSetup: { drafts: {}, confirmations: {}, finalized: false },
+        taskCompletion: { active: false, taskId: null, playerIndex: null, confirmations: {} },
+        cardDraw: { active: false, mode: null, cards: [], selectedIndex: null, selectedCard: null, playerIndex: null },
+        completedCount: 0,
+        animation: null
+      };
+    }
+
+    function buildCustomerText(roomId, password){
+      return `情侣大富翁联机房间\n\n游戏入口：${gameLink(roomId)}\n房间号：${roomId}\n房间密码：${password}\n\n使用方法：\n1. 请先复制“游戏入口”链接，到手机浏览器里打开。\n2. 先由其中一个人输入房间号和密码进入游戏。\n3. 进入游戏后，点击“复制邀请链接给TA”。\n4. 另一位也请把邀请链接复制到手机浏览器打开，无需输入密码，会直接进入同一个房间。\n\n小提示：尽量用手机自带浏览器/Chrome/Edge/Safari 打开，不建议直接在小红书、微信等内置浏览器里玩，避免复制或联机异常。\n\n请不要把房间密码和邀请链接发给其他人哦～`;
+    }
+
+    function unlock(){
+      if(adminKeyInput.value.trim() !== ADMIN_KEY){
+        showToast("后台口令不对");
+        return;
+      }
+      lock.classList.add("hidden");
+      main.classList.remove("hidden");
+      randomFill();
+      showToast("已进入后台");
+    }
+
+    function randomFill(){
+      roomInput.value = randomRoom();
+      passwordInput.value = randomPassword();
+      queryRoomInput.value = roomInput.value;
+      customerText.value = buildCustomerText(roomInput.value, passwordInput.value);
+    }
+
+    async function createRoom(){
+      const roomId = sanitizeRoomId(roomInput.value);
+      const password = passwordInput.value.trim();
+      const note = noteInput.value.trim();
+      const maxDevices = Math.max(1, Math.min(4, Number(maxDevicesInput.value) || 2));
+
+      if(!roomId || !password){
+        showToast("房间号和密码都要填");
+        return;
+      }
+
+      const roomRef = ref(db, "rooms/" + roomId);
+      const snap = await get(roomRef);
+
+      if(snap.exists()){
+        createStatus.textContent = "这个房间号已经存在。为了避免覆盖顾客房间，请换一个房间号，或去下面查询后重置。";
+        showToast("房间已存在");
+        return;
+      }
+
+      const passwordHash = await hashPassword(password);
+      const data = {
+        ...defaultRoomState(),
+        roomId,
+        access: {
+          passwordHash,
+          maxDevices,
+          devices: {},
+          inviteToken: randomToken(),
+          lockedMode: "password-first-then-invite",
+          disabled: false,
+          createdByAdmin: true,
+          createdAtText: new Date().toISOString(),
+          note
+        },
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp()
+      };
+
+      await set(roomRef, data);
+
+      customerText.value = buildCustomerText(roomId, password);
+      queryRoomInput.value = roomId;
+      createStatus.textContent = `创建成功！\n房间号：${roomId}\n密码：${password}\n最大设备数：${maxDevices}\n备注：${note || "无"}\n\n现在可以复制文字发给顾客。`;
+      showToast("房间创建成功");
+    }
+
+    async function copyCustomerText(){
+      if(!customerText.value.trim()){
+        customerText.value = buildCustomerText(roomInput.value, passwordInput.value);
+      }
+      try{
+        await navigator.clipboard.writeText(customerText.value);
+        showToast("已复制给顾客的文字");
+      }catch(e){
+        customerText.focus();
+        customerText.select();
+        document.execCommand("copy");
+        showToast("已尝试复制");
+      }
+    }
+
+    async function queryRoom(){
+      const roomId = sanitizeRoomId(queryRoomInput.value);
+      if(!roomId){
+        showToast("先输入房间号");
+        return null;
+      }
+
+      const roomRef = ref(db, "rooms/" + roomId);
+      const snap = await get(roomRef);
+      if(!snap.exists()){
+        queryStatus.textContent = "没有找到这个房间。";
+        showToast("房间不存在");
+        return null;
+      }
+
+      const data = snap.val();
+      const access = data.access || {};
+      const devices = access.devices || {};
+      const deviceList = Object.values(devices).map((d, i) => {
+        return `${i+1}. ${d.label || "未知设备"}｜${d.deviceId || ""}`;
+      }).join("\n") || "还没有绑定设备";
+
+      queryStatus.textContent =
+        `房间号：${roomId}\n` +
+        `状态：${access.disabled ? "已关闭" : "正常开放"}\n` +
+        `最多设备数：${access.maxDevices || 2}\n` +
+        `已绑定设备数：${Object.keys(devices).length}\n` +
+        `备注：${access.note || "无"}\n\n` +
+        `绑定设备：\n${deviceList}`;
+
+      return { roomRef, data, roomId };
+    }
+
+    async function resetGame(){
+      const found = await queryRoom();
+      if(!found) return;
+      const keep = found.data.access || {};
+      await update(found.roomRef, {
+        ...defaultRoomState(),
+        roomId: found.roomId,
+        access: keep,
+        updatedAt: serverTimestamp()
+      });
+      showToast("游戏进度已重置");
+      queryRoom();
+    }
+
+    async function resetDevices(){
+      const found = await queryRoom();
+      if(!found) return;
+      await update(found.roomRef, {
+        "access/devices": {},
+        "access/disabled": false,
+        updatedAt: serverTimestamp()
+      });
+      showToast("设备绑定已清空");
+      queryRoom();
+    }
+
+    async function changePassword(){
+      const found = await queryRoom();
+      if(!found) return;
+      const newPassword = newPasswordInput.value.trim();
+      if(!newPassword){
+        showToast("先输入新密码");
+        return;
+      }
+      const passwordHash = await hashPassword(newPassword);
+      await update(found.roomRef, {
+        "access/passwordHash": passwordHash,
+        updatedAt: serverTimestamp()
+      });
+      showToast("密码已修改");
+      customerText.value = buildCustomerText(found.roomId, newPassword);
+      queryRoom();
+    }
+
+    async function setDisabled(disabled){
+      const found = await queryRoom();
+      if(!found) return;
+      await update(found.roomRef, {
+        "access/disabled": disabled,
+        updatedAt: serverTimestamp()
+      });
+      showToast(disabled ? "房间已关闭" : "房间已重新开启");
+      queryRoom();
+    }
+
+    unlockBtn.addEventListener("click", unlock);
+    adminKeyInput.addEventListener("keydown", e => { if(e.key === "Enter") unlock(); });
+    randomBtn.addEventListener("click", randomFill);
+    createBtn.addEventListener("click", createRoom);
+    copyCustomerBtn.addEventListener("click", copyCustomerText);
+    queryBtn.addEventListener("click", queryRoom);
+    resetGameBtn.addEventListener("click", resetGame);
+    resetDevicesBtn.addEventListener("click", resetDevices);
+    changePasswordBtn.addEventListener("click", changePassword);
+    disableBtn.addEventListener("click", () => setDisabled(true));
+    enableBtn.addEventListener("click", () => setDisabled(false));
+
+    roomInput.addEventListener("input", () => {
+      customerText.value = buildCustomerText(sanitizeRoomId(roomInput.value), passwordInput.value.trim());
+    });
+    passwordInput.addEventListener("input", () => {
+      customerText.value = buildCustomerText(sanitizeRoomId(roomInput.value), passwordInput.value.trim());
+    });
+  </script>
+</body>
+</html>

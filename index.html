@@ -1,0 +1,3023 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>情侣大富翁｜异地联机版</title>
+  <style>
+    :root{
+      --ink:#684252;
+      --line:#b87686;
+      --pink:#ffd8e2;
+      --blue:#dff1ff;
+      --yellow:#fff0b8;
+      --green:#e2f4d5;
+      --purple:#eadfff;
+      --cream:#fff8ed;
+      --coral:#ffd1c7;
+      --dark:#6a3f49;
+      --shadow: rgba(184,118,134,.18);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 16% 10%, rgba(255,216,226,.88), transparent 26%),
+        radial-gradient(circle at 86% 8%, rgba(223,241,255,.86), transparent 24%),
+        radial-gradient(circle at 85% 78%, rgba(255,240,184,.76), transparent 28%),
+        #fff5f7;
+      padding:12px;
+    }
+    .app{
+      max-width:1080px;
+      margin:auto;
+      border:3px solid var(--line);
+      border-radius:34px;
+      background:#fffaf2;
+      box-shadow:0 12px 0 var(--shadow);
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .app::before{
+      content:"";
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      opacity:.42;
+      background-image:radial-gradient(#ffc6d3 1.1px, transparent 1.1px);
+      background-size:22px 22px;
+    }
+    .inner{ position:relative; z-index:1; }
+    header{
+      text-align:center;
+      padding:4px 8px 10px;
+    }
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:7px 15px;
+      background:var(--pink);
+      border:2px solid var(--line);
+      border-radius:999px;
+      font-size:13px;
+      font-weight:950;
+      color:#8b4c5d;
+      box-shadow:0 3px 0 rgba(184,118,134,.16);
+    }
+    h1{
+      margin:8px 0 2px;
+      font-size:clamp(40px, 9vw, 78px);
+      letter-spacing:.06em;
+      line-height:1;
+      color:#6a3f49;
+      text-shadow:3px 3px 0 #ffd6df;
+    }
+    .subtitle{
+      margin:0 auto;
+      max-width:700px;
+      font-weight:900;
+      color:#9b6a75;
+      font-size:13px;
+      line-height:1.65;
+    }
+
+
+    body.gate-locked .app{
+      display:none;
+    }
+    .accessGate{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:16px;
+    }
+    body:not(.gate-locked) .accessGate{
+      display:none;
+    }
+    .accessCard{
+      width:min(620px, 94vw);
+      border:3px solid var(--line);
+      border-radius:32px;
+      background:#fffaf2;
+      box-shadow:0 12px 0 rgba(184,118,134,.18), 0 22px 60px rgba(60,30,40,.13);
+      padding:18px;
+      text-align:center;
+    }
+    .accessBadge{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border:2px solid var(--line);
+      border-radius:999px;
+      background:#ffd8e2;
+      padding:7px 14px;
+      color:#744653;
+      font-size:13px;
+      font-weight:950;
+      margin-bottom:8px;
+    }
+    .accessCard h1{
+      margin:8px 0 6px;
+      font-size:clamp(42px,11vw,72px);
+      line-height:.95;
+      color:#6a3f49;
+      text-shadow:3px 3px 0 #ffd6df;
+      letter-spacing:2px;
+    }
+    .accessCard p{
+      margin:8px auto 14px;
+      max-width:490px;
+      color:#9b6a75;
+      font-weight:850;
+      line-height:1.7;
+    }
+    .accessForm{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .accessForm input{
+      width:100%;
+      border:2px solid #d9a0ad;
+      border-radius:18px;
+      background:#fff;
+      padding:13px 14px;
+      font-size:15px;
+      font-weight:900;
+      color:var(--ink);
+      outline:none;
+    }
+    .accessActions{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    .accessHint{
+      margin-top:10px;
+      border:2px dashed #dca3af;
+      background:#fff7fa;
+      border-radius:18px;
+      padding:10px 12px;
+      color:#8b5c67;
+      font-size:13px;
+      font-weight:900;
+      line-height:1.65;
+      text-align:left;
+      word-break:break-word;
+    }
+    @media(max-width:720px){
+      .accessForm{grid-template-columns:1fr}
+      .accessCard{border-radius:26px;padding:14px}
+    }
+
+    .roomPanel{
+      margin:8px 0 12px;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+      border:3px solid #dba3b0;
+      border-radius:28px;
+      background:rgba(255,255,255,.82);
+      padding:12px;
+      box-shadow:0 6px 0 rgba(184,118,134,.12);
+    }
+    .roomTitle{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-weight:950;
+      color:#744653;
+    }
+    .status{
+      border-radius:999px;
+      padding:5px 10px;
+      font-size:12px;
+      font-weight:950;
+      background:#fff4c4;
+      color:#7d6330;
+      white-space:nowrap;
+    }
+    .status.online{background:#def6da;color:#32663a}
+    .status.offline{background:#ffe0e5;color:#8b4c5d}
+    .roomRow{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto;
+      gap:8px;
+    }
+    input{
+      min-width:0;
+      width:100%;
+      border:2px solid #d9a0ad;
+      background:#fff;
+      border-radius:18px;
+      padding:11px 13px;
+      color:var(--ink);
+      font-weight:950;
+      outline:none;
+      font-family:inherit;
+      font-size:14px;
+    }
+    button{
+      border:none;
+      cursor:pointer;
+      font-family:inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn{
+      border:2px solid var(--line);
+      background:var(--pink);
+      color:#744653;
+      border-radius:18px;
+      padding:10px 13px;
+      font-size:13px;
+      font-weight:950;
+      box-shadow:0 4px 0 rgba(184,118,134,.15);
+      transition:.14s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{transform:translateY(-2px)}
+    .btn.dark{
+      border-color:#7b4d56;
+      background:#6a3f49;
+      color:white;
+    }
+    .btn.blue{
+      border-color:#7196b7;
+      background:#dff1ff;
+      color:#31526e;
+    }
+    .hint{
+      margin:0;
+      color:#9b6a75;
+      font-size:12px;
+      font-weight:800;
+      line-height:1.55;
+    }
+
+    .gameGrid{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+
+    .boardWrap{
+      position:relative;
+      width:100%;
+      border:3px solid #bd7d8d;
+      border-radius:30px;
+      background:#fff7f2;
+      box-shadow:inset 0 0 35px rgba(255,210,220,.5), 0 8px 0 rgba(184,118,134,.10);
+      overflow:hidden;
+      padding:10px;
+    }
+    .board{
+      position:relative;
+      width:100%;
+      aspect-ratio:1 / 1;
+      border-radius:24px;
+    }
+    .decor{
+      position:absolute;
+      z-index:2;
+      font-size:31px;
+      user-select:none;
+      pointer-events:none;
+      filter:drop-shadow(0 4px 0 rgba(184,118,134,.1));
+      animation:float 4s ease-in-out infinite;
+    }
+    .decor.d1{left:7%;top:5%}
+    .decor.d2{right:8%;top:5%;animation-duration:5s}
+    .decor.d3{left:8%;bottom:8%;animation-duration:4.8s}
+    .decor.d4{right:9%;bottom:8%;animation-duration:3s}
+    @keyframes float{
+      0%,100%{ transform:translateY(0) rotate(-3deg); }
+      50%{ transform:translateY(-8px) rotate(4deg); }
+    }
+    .tile{
+      position:absolute;
+      z-index:5;
+      transform:translate(-50%,-50%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      white-space:pre-line;
+      text-align:center;
+      border:2px solid currentColor;
+      border-radius:16px;
+      padding:4px;
+      font-size:clamp(8px, 1.45vw, 12px);
+      font-weight:950;
+      line-height:1.22;
+      box-shadow:0 4px 0 rgba(90,50,60,.12);
+      transition:.18s ease;
+    }
+    .tile:hover{ transform:translate(-50%,-55%) rotate(1deg); }
+    .tile.active{
+      outline:4px solid white;
+      box-shadow:0 4px 0 rgba(90,50,60,.12), 0 0 0 7px #ffeff4;
+    }
+    .tile.stepActive{
+      animation:tilePulse .38s ease;
+    }
+    @keyframes tilePulse{
+      0%{transform:translate(-50%,-50%) scale(1)}
+      50%{transform:translate(-50%,-50%) scale(1.12)}
+      100%{transform:translate(-50%,-50%) scale(1)}
+    }
+    .pink{background:var(--pink);color:#6f3c49;border-color:#b87686}
+    .blue{background:var(--blue);color:#31526e;border-color:#7196b7}
+    .yellow{background:var(--yellow);color:#6b5618;border-color:#b99b44}
+    .green{background:var(--green);color:#355f33;border-color:#7ea26d}
+    .purple{background:var(--purple);color:#50406d;border-color:#8d7bb0}
+    .cream{background:var(--cream);color:#6c4b3a;border-color:#c29477}
+    .coral{background:var(--coral);color:#733e37;border-color:#b76e61}
+    .centerLove{
+      position:absolute;
+      z-index:3;
+      left:50%;
+      top:49%;
+      transform:translate(-50%,-50%);
+      width:33%;
+      height:20%;
+      min-width:128px;
+      min-height:82px;
+      border:3px solid var(--line);
+      border-radius:32px;
+      background:#ffe1e8;
+      box-shadow:0 6px 0 rgba(184,118,134,.16);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      overflow:hidden;
+    }
+    .centerLove::before{
+      content:"";
+      position:absolute;
+      inset:10px;
+      background:#ffcbd8;
+      border-radius:24px;
+    }
+    .centerLove div{ position:relative; z-index:1; }
+    .couple{font-size:clamp(28px, 5vw, 48px);}
+    .loveText{font-size:clamp(12px, 2vw, 17px);font-weight:950;color:#7a4654}
+    .smallTip{font-size:11px;font-weight:850;color:#a56b78;margin-top:4px;}
+    .piece{
+      position:absolute;
+      z-index:15;
+      transform:translate(-50%,-50%);
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      border:3px solid #fff;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-size:14px;
+      font-weight:950;
+      box-shadow:0 8px 18px rgba(70,40,60,.18);
+      transition:left .33s cubic-bezier(.2,.9,.2,1), top .33s cubic-bezier(.2,.9,.2,1), transform .2s ease;
+    }
+    .piece.jump{ transform:translate(-50%,-60%) scale(1.12); }
+    .p1{background:#ff88a6}
+    .p2{background:#8fc7ff}
+
+    .controls{
+      margin-top:12px;
+    }
+    .panel{
+      background:rgba(255,255,255,.86);
+      border:3px solid var(--line);
+      border-radius:28px;
+      padding:14px;
+      box-shadow:0 7px 0 rgba(184,118,134,.14);
+    }
+    .panel h2{
+      margin:0 0 10px;
+      font-size:18px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .turnBox{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      border-radius:24px;
+      background:#fff4c4;
+      padding:12px 14px;
+      color:#7d6330;
+      font-weight:950;
+      margin-bottom:12px;
+    }
+    .rollGrid{
+      display:grid;
+      grid-template-columns:108px 1fr;
+      gap:12px;
+    }
+    .dice{
+      height:108px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border:3px solid var(--line);
+      border-radius:26px;
+      background:#fff8ed;
+      color:#7b4d56;
+      font-size:52px;
+      font-weight:950;
+      box-shadow:inset 0 0 20px rgba(255,216,226,.7);
+    }
+    .rolling{ animation:shake .22s infinite; }
+    @keyframes shake{
+      0%,100%{transform:rotate(0) scale(1)}
+      25%{transform:rotate(12deg) scale(1.05)}
+      75%{transform:rotate(-12deg) scale(1.05)}
+    }
+    .rollBtn{
+      height:108px;
+      border:3px solid #7b4d56;
+      border-radius:26px;
+      background:#6a3f49;
+      color:white;
+      font-size:20px;
+      font-weight:950;
+      box-shadow:0 7px 0 rgba(80,44,54,.22);
+      transition:.15s ease;
+    }
+    .rollBtn:hover{transform:translateY(-3px)}
+    .rollBtn:disabled{background:#c7abb2;cursor:not-allowed;transform:none}
+    .btn:disabled{
+      opacity:.62;
+      cursor:not-allowed;
+      transform:none !important;
+      filter:saturate(.75);
+    }
+    .actionRow{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .taskCard{
+      border:3px solid currentColor;
+      border-radius:28px;
+      padding:18px;
+      box-shadow:0 7px 0 rgba(184,118,134,.14);
+      animation:pop .28s ease;
+    }
+    @keyframes pop{
+      from{opacity:0;transform:translateY(12px) rotate(-1deg)}
+      to{opacity:1;transform:translateY(0) rotate(0)}
+    }
+    .taskCard .tag{font-size:14px;font-weight:950;opacity:.8}
+    .taskCard h3{font-size:25px;margin:10px 0 8px;color:#5e3b45;line-height:1.25;}
+    .taskCard p{font-size:16px;line-height:1.72;margin:0;font-weight:850;}
+
+    .playerCards{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    .playerCard{
+      border:2px solid currentColor;
+      border-radius:22px;
+      padding:12px;
+      font-weight:950;
+    }
+    .playerCard small{opacity:.72;}
+    .playerRow{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      margin-top:6px;
+    }
+    .nameInputRow{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+      margin-top:10px;
+    }
+    .log{
+      border:2px solid #f0cad3;
+      background:#fff7fa;
+      border-radius:18px;
+      padding:10px 12px;
+      color:#8b5c67;
+      font-size:12px;
+      line-height:1.6;
+      font-weight:850;
+      margin-top:8px;
+    }
+    .empty{
+      border:2px dashed #f0cad3;
+      background:#fff7fa;
+      border-radius:18px;
+      padding:22px 12px;
+      text-align:center;
+      color:#bb8b96;
+      font-size:12px;
+      font-weight:950;
+    }
+    .completionPanel{
+      display:none;
+      margin-top:10px;
+      border:2px dashed #dca3af;
+      border-radius:22px;
+      background:#fff7fa;
+      padding:10px;
+    }
+    .completionPanel.show{
+      display:block;
+    }
+    .completionTitle{
+      font-size:14px;
+      font-weight:950;
+      color:#744653;
+      margin-bottom:8px;
+      line-height:1.5;
+    }
+    .completionGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+    .completionCard{
+      border:2px solid currentColor;
+      border-radius:18px;
+      padding:9px;
+      font-weight:950;
+      min-height:64px;
+    }
+    .completionCard small{
+      display:block;
+      opacity:.72;
+      margin-bottom:4px;
+      font-size:11px;
+    }
+    .completionCard .name{
+      font-size:15px;
+      color:#5e3b45;
+      line-height:1.35;
+    }
+    .completionCard .state{
+      margin-top:3px;
+      font-size:12px;
+      opacity:.78;
+    }
+    .completionCard.done .state{
+      color:#32663a;
+      opacity:1;
+    }
+
+    footer{
+      margin-top:14px;
+      border:3px dashed #dca3af;
+      border-radius:26px;
+      background:rgba(255,255,255,.7);
+      padding:12px 15px;
+      font-size:12px;
+      font-weight:950;
+      color:#9b6a75;
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .drawOverlay{
+      position:fixed;
+      inset:0;
+      z-index:992;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(70,36,50,.14);
+      backdrop-filter: blur(2px);
+      opacity:0;
+      pointer-events:none;
+      transition:.18s ease;
+    }
+    .drawOverlay.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .drawPanel{
+      width:min(560px, 92vw);
+      border:3px solid var(--line);
+      border-radius:28px;
+      background:#fffaf2;
+      box-shadow:0 12px 0 rgba(184,118,134,.18), 0 22px 46px rgba(60,30,40,.14);
+      padding:14px;
+    }
+    .drawTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .drawTop h3{
+      margin:0;
+      font-size:20px;
+      line-height:1.25;
+      color:#5e3b45;
+    }
+    .drawTop p{
+      margin:4px 0 0;
+      font-size:12px;
+      line-height:1.55;
+      color:#9b6a75;
+      font-weight:850;
+    }
+    .drawClose{
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      border:2px solid #d9a0ad;
+      background:#fff;
+      color:#744653;
+      font-weight:950;
+      flex:0 0 auto;
+    }
+    .drawGrid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:8px;
+    }
+    .drawCard{
+      min-height:118px;
+      border:3px solid #b87686;
+      border-radius:18px;
+      background:linear-gradient(135deg,#ffd8e2,#fff8ed);
+      color:#744653;
+      box-shadow:0 6px 0 rgba(184,118,134,.14);
+      padding:8px 6px;
+      font-weight:950;
+      transition:.18s ease;
+      position:relative;
+      overflow:hidden;
+    }
+    .drawCard::before{
+      content:"?";
+      position:absolute;
+      inset:auto 0 10px 0;
+      text-align:center;
+      font-size:34px;
+      opacity:.22;
+    }
+    .drawCard:hover{ transform:translateY(-3px); }
+    .drawCard:disabled{
+      opacity:.72;
+      cursor:not-allowed;
+      transform:none;
+    }
+    .drawCard .backTitle{
+      display:block;
+      font-size:14px;
+      line-height:1.35;
+      margin-top:8px;
+    }
+    .drawCard .backTip{
+      display:block;
+      font-size:10px;
+      line-height:1.35;
+      opacity:.75;
+      margin-top:4px;
+    }
+    .drawSelected{
+      display:none;
+      border:3px solid #b87686;
+      border-radius:24px;
+      background:#fff7fa;
+      padding:14px;
+      text-align:left;
+      animation:drawPop .22s ease;
+    }
+    .drawSelected.show{ display:block; }
+    @keyframes drawPop{
+      from{opacity:0;transform:scale(.94) rotate(-1deg)}
+      to{opacity:1;transform:scale(1) rotate(0)}
+    }
+    .drawSelectedTag{
+      display:inline-flex;
+      padding:5px 10px;
+      border:2px solid #b87686;
+      border-radius:999px;
+      background:#ffd8e2;
+      font-size:12px;
+      font-weight:950;
+      color:#744653;
+      margin-bottom:8px;
+    }
+    .drawSelected h4{
+      margin:0 0 8px;
+      font-size:24px;
+      line-height:1.25;
+      color:#5e3b45;
+    }
+    .drawSelected p{
+      margin:0;
+      font-size:15px;
+      line-height:1.7;
+      font-weight:850;
+      color:#684252;
+    }
+    .drawConfirmBtn{
+      width:100%;
+      margin-top:12px;
+      border:3px solid #7b4d56;
+      border-radius:18px;
+      background:#6a3f49;
+      color:white;
+      padding:10px 12px;
+      font-size:14px;
+      font-weight:950;
+      box-shadow:0 5px 0 rgba(80,44,54,.18);
+    }
+    .drawConfirmBtn:disabled{
+      background:#c7abb2;
+      cursor:not-allowed;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      bottom:18px;
+      transform:translateX(-50%);
+      z-index:999;
+      max-width:88vw;
+      border:2px solid var(--line);
+      border-radius:999px;
+      background:#fff;
+      color:#744653;
+      padding:10px 15px;
+      font-size:13px;
+      font-weight:950;
+      box-shadow:0 8px 24px rgba(60,30,40,.16);
+      opacity:0;
+      pointer-events:none;
+      transition:.2s ease;
+    }
+    .toast.show{opacity:1;bottom:26px}
+
+    .landingOverlay{
+      position:fixed;
+      inset:0;
+      z-index:990;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      background:rgba(70,36,50,.16);
+      backdrop-filter: blur(3px);
+      opacity:0;
+      pointer-events:none;
+      transition:.2s ease;
+    }
+    .landingOverlay.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .landingCard{
+      width:min(560px, 92vw);
+      min-height:190px;
+      border:3px solid var(--line);
+      border-radius:34px;
+      background:#fffaf2;
+      box-shadow:0 14px 0 rgba(184,118,134,.22), 0 24px 60px rgba(60,30,40,.16);
+      padding:22px;
+      transform:translateY(16px) scale(.96);
+      transition:.24s ease;
+    }
+    .landingOverlay.show .landingCard{
+      transform:translateY(0) scale(1);
+    }
+    .landingTag{
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+      padding:6px 12px;
+      border-radius:999px;
+      background:#ffd8e2;
+      border:2px solid #b87686;
+      color:#744653;
+      font-size:13px;
+      font-weight:950;
+    }
+    .landingCard h3{
+      margin:14px 0 10px;
+      font-size:clamp(25px, 6vw, 40px);
+      color:#5e3b45;
+      line-height:1.2;
+    }
+    .landingCard p{
+      margin:0;
+      font-size:16px;
+      line-height:1.8;
+      font-weight:850;
+      color:#684252;
+    }
+    .landingCard button{
+      margin-top:16px;
+      width:100%;
+    }
+
+
+    .roleOverlay{
+      display:none;
+      margin:8px 0 12px;
+      opacity:1;
+      pointer-events:auto;
+      transition:.2s ease;
+    }
+    .roleOverlay.show{
+      display:block;
+    }
+    .roleCard{
+      width:100%;
+      border:3px solid var(--line);
+      border-radius:26px;
+      background:rgba(255,250,242,.92);
+      box-shadow:0 7px 0 rgba(184,118,134,.14);
+      padding:14px;
+    }
+    .roleTop{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .roleTop h3{
+      margin:0;
+      color:#5e3b45;
+      font-size:20px;
+      line-height:1.25;
+    }
+    .roleTop p{
+      margin:5px 0 0;
+      color:#9b6a75;
+      font-weight:850;
+      font-size:12px;
+      line-height:1.55;
+    }
+    .roleClose{
+      width:30px;
+      height:30px;
+      border-radius:50%;
+      border:2px solid #d9a0ad;
+      background:#fff;
+      color:#744653;
+      font-weight:950;
+      flex:0 0 auto;
+    }
+    .roleStatusGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin:10px 0;
+    }
+    .roleStatusCard{
+      border:2px solid currentColor;
+      border-radius:18px;
+      padding:9px;
+      font-weight:950;
+      min-height:66px;
+    }
+    .roleStatusCard small{
+      display:block;
+      opacity:.7;
+      margin-bottom:4px;
+      font-size:12px;
+    }
+    .roleStatusCard .seatName{
+      font-size:15px;
+      color:#5e3b45;
+      line-height:1.35;
+    }
+    .roleStatusCard .seatTip{
+      margin-top:3px;
+      font-size:11px;
+      opacity:.75;
+      line-height:1.35;
+    }
+    .rolePickArea{
+      border:2px dashed #dca3af;
+      border-radius:20px;
+      background:#fff7fa;
+      padding:10px;
+      margin-top:8px;
+    }
+    .rolePickArea label{
+      display:block;
+      margin-bottom:6px;
+      font-size:12px;
+      font-weight:950;
+      color:#744653;
+    }
+    .roleChoiceGrid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:8px;
+    }
+    .roleChoice{
+      min-height:58px;
+      border:3px solid currentColor;
+      border-radius:18px;
+      padding:9px;
+      font-weight:950;
+      color:#684252;
+      background:#fff;
+      box-shadow:0 4px 0 rgba(184,118,134,.14);
+    }
+    .roleChoice .big{
+      display:block;
+      font-size:16px;
+      margin-bottom:3px;
+    }
+    .roleChoice .mini{
+      display:block;
+      font-size:11px;
+      opacity:.75;
+      line-height:1.35;
+    }
+    .roleChoice.taken{
+      opacity:1;
+      filter:none;
+    }
+    .roleChoice.mine{
+      outline:3px solid #fff;
+      box-shadow:0 4px 0 rgba(184,118,134,.14), 0 0 0 6px #ffeff4;
+    }
+    .myRoleBadge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      border:2px solid #b87686;
+      background:#ffd8e2;
+      color:#744653;
+      border-radius:999px;
+      padding:5px 10px;
+      font-size:12px;
+      font-weight:950;
+    }
+    .roleMessage{
+      margin-top:10px;
+      border:2px dashed #dca3af;
+      background:#fff7fa;
+      border-radius:18px;
+      padding:10px 12px;
+      color:#8b5c67;
+      font-size:13px;
+      font-weight:900;
+      line-height:1.65;
+    }
+    .roleMessage.warn{
+      background:#fff4c4;
+      border-color:#b99b44;
+      color:#7d6330;
+    }
+    .roleConfirmArea{
+      display:none;
+      margin-top:12px;
+      border:3px solid #b87686;
+      border-radius:24px;
+      background:#fffaf2;
+      padding:12px;
+      box-shadow:0 5px 0 rgba(184,118,134,.14);
+    }
+    .roleConfirmArea.show{
+      display:block;
+    }
+    .roleConfirmTitle{
+      font-weight:950;
+      color:#5e3b45;
+      margin-bottom:8px;
+      font-size:16px;
+    }
+    .roleConfirmText{
+      font-size:13px;
+      line-height:1.7;
+      color:#744653;
+      font-weight:850;
+      margin-bottom:10px;
+    }
+    .roleConfirmButtons{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+
+    @media (min-width:980px){
+      .gameGrid{
+        grid-template-columns:minmax(0,1fr) 340px;
+        align-items:start;
+      }
+      .controls{ margin-top:0; }
+      .sideStack{display:flex;flex-direction:column;gap:12px}
+    }
+
+    @media (max-width:720px){
+      body{padding:8px}
+      .app{border-radius:26px;padding:9px}
+      header{padding-top:2px}
+      .badge{font-size:12px;padding:6px 12px}
+      h1{margin-top:7px;margin-bottom:1px}
+      .subtitle{font-size:12px;line-height:1.55}
+      .roomPanel{border-radius:24px;padding:10px;margin-top:6px}
+      .roomRow{grid-template-columns:1fr 1fr;gap:8px}
+      .roomRow input{grid-column:1/-1}
+      .btn{padding:9px 10px;font-size:12px;border-radius:16px}
+      .boardWrap{border-radius:24px;padding:7px}
+      .decor{font-size:24px}
+      .tile{
+        font-size:clamp(7px, 2.45vw, 9px);
+        line-height:1.16;
+        border-radius:10px;
+        padding:2px;
+        box-shadow:0 3px 0 rgba(90,50,60,.11);
+      }
+      .piece{width:30px;height:30px;font-size:12px}
+      .centerLove{
+        width:30%;
+        height:17%;
+        min-width:108px;
+        min-height:70px;
+        border-radius:23px;
+        top:50%;
+      }
+      .centerLove::before{inset:8px;border-radius:18px}
+      .couple{font-size:25px}
+      .loveText{font-size:12px}
+      .smallTip{display:none}
+      .controls{margin-top:10px}
+      .panel,.taskCard{border-radius:24px;padding:13px}
+      .rollGrid{grid-template-columns:92px 1fr}
+      .dice,.rollBtn{height:94px}
+      .dice{font-size:42px}
+      .rollBtn{font-size:18px}
+      .taskCard h3{font-size:22px}
+      .taskCard p{font-size:15px}
+      .drawPanel{padding:12px;border-radius:24px}
+      .drawGrid{grid-template-columns:repeat(5,1fr);gap:5px}
+      .drawCard{min-height:88px;border-radius:14px;padding:6px 3px}
+      .drawCard .backTitle{font-size:11px}
+      .drawCard .backTip{font-size:9px}
+      .drawTop h3{font-size:18px}
+      .drawSelected h4{font-size:21px}
+      .drawSelected p{font-size:14px}
+      .playerCards{grid-template-columns:1fr}
+      .nameInputRow{grid-template-columns:1fr}
+
+      .roleCard{padding:16px;border-radius:26px}
+      .roleTop h3{font-size:22px}
+      .roleStatusGrid,.roleChoiceGrid{grid-template-columns:1fr 1fr}
+      .roleCard{padding:11px;border-radius:22px}
+      .roleTop h3{font-size:18px}
+      .roleTop p{font-size:11px}
+      .roleStatusCard{padding:8px;min-height:58px;border-radius:16px}
+      .roleStatusCard .seatName{font-size:13px}
+      .roleStatusCard .seatTip{font-size:10px}
+      .roleChoice{min-height:52px;padding:8px;border-radius:16px}
+      .roleChoice .big{font-size:14px}
+      .roleChoice .mini{font-size:10px}
+    }
+  </style>
+</head>
+<body class="gate-locked">
+  <div id="accessGate" class="accessGate">
+    <div class="accessCard">
+      <div class="accessBadge">🔐 专属房间验证</div>
+      <h1>情侣大富翁</h1>
+      <p id="accessIntro">请输入房间号和密码进入游戏。建议复制链接到手机浏览器打开；进入后可复制专属邀请链接给另一半，对方打开后无需再次输入密码。</p>
+      <div class="accessForm">
+        <input id="accessRoomInput" placeholder="房间号，例如 LOVE5208" />
+        <input id="accessPasswordInput" placeholder="房间密码" type="password" autocomplete="off" />
+      </div>
+      <div class="accessActions">
+        <button id="accessEnterBtn" class="btn dark">验证并进入游戏</button>
+      </div>
+      <div id="accessHint" class="accessHint">购买后会收到房间号和密码。请先把游戏入口复制到手机浏览器打开，由其中一人验证进入，再复制邀请链接给另一位玩家。</div>
+    </div>
+  </div>
+
+
+  <div class="app">
+    <div class="inner">
+      <header>
+        <div class="badge">✨ 异地联机情侣小游戏 ✨</div>
+        <h1>情侣大富翁</h1>
+        <p class="subtitle">创建房间，把链接发给对方。两边打开同一个房间后，掷骰子、跳格子和任务卡都会同步 ♡</p>
+      </header>
+
+      <section class="roomPanel">
+        <div class="roomTitle">
+          <span>🏠 房间联机</span>
+          <span id="syncStatus" class="status offline">未连接</span>
+        </div>
+        <div class="roomRow">
+          <input id="roomInput" placeholder="当前房间号" readonly />
+          <input id="roomPasswordInput" style="display:none" type="password" autocomplete="off" />
+          <button id="copyBtn" class="btn blue">复制邀请链接给TA</button>
+          <button id="joinBtn" class="btn dark">切换房间</button>
+        </div>
+        <p class="hint" id="roomHint">你已进入房间。复制邀请链接发给另一半，提醒TA把链接复制到手机浏览器打开；对方无需输入密码，同一房间最多绑定两台设备。</p>
+      </section>
+
+
+  <div id="roleOverlay" class="roleOverlay">
+    <div class="roleCard">
+      <div class="roleTop">
+        <div>
+          <h3>先确认你是谁呀 💗</h3>
+          <p>先各自选择身份；如果选重了就商量一下，换成不同身份后，双方都点确认就能开始。</p>
+        </div>
+        <button id="closeRoleBtn" class="roleClose">×</button>
+      </div>
+
+      <div class="roleStatusGrid" id="roleStatusGrid"></div>
+
+      <div class="rolePickArea">
+        <label for="roleNameInput">你的昵称</label>
+        <input id="roleNameInput" placeholder="输入你的昵称，比如：宝宝 / 小鱼" />
+        <div class="roleChoiceGrid">
+          <button id="choosePlayer0Btn" class="roleChoice pink">
+            <span class="big">选择玩家1</span>
+            <span class="mini">粉色棋子 / 先手</span>
+          </button>
+          <button id="choosePlayer1Btn" class="roleChoice blue">
+            <span class="big">选择玩家2</span>
+            <span class="mini">蓝色棋子 / 后手</span>
+          </button>
+        </div>
+        <div id="roleMessage" class="roleMessage">选择后可以看到对方选了玩家几。两个人都选好后，再一起确认最终身份。</div>
+        <div id="roleConfirmArea" class="roleConfirmArea">
+          <div class="roleConfirmTitle">确认这套身份吗？</div>
+          <div id="roleConfirmText" class="roleConfirmText"></div>
+          <div class="roleConfirmButtons">
+            <button id="confirmRoleBtn" class="btn dark">确定，继续玩</button>
+            <button id="rejectRoleBtn" class="btn blue">不确定，返回修改</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+      <div class="gameGrid">
+        <div>
+          <main class="boardWrap">
+            <div class="board" id="board">
+              <div class="decor d1">🐻</div>
+              <div class="decor d2">🐰</div>
+              <div class="decor d3">🎲</div>
+              <div class="decor d4">🐱</div>
+              <div class="centerLove">
+                <div>
+                  <div class="couple">👦🏻💗👧🏻</div>
+                  <div class="loveText">Love You</div>
+                  <div class="smallTip">正方形地图 / 跳格动画</div>
+                </div>
+              </div>
+              <div class="piece p1" id="piece0">玩</div>
+              <div class="piece p2" id="piece1">鱼</div>
+            </div>
+          </main>
+
+          <section class="panel controls">
+            <div class="turnBox">
+              <span id="turnText">当前轮到：玩家1</span>
+              <span>😊</span>
+            </div>
+            <div class="rollGrid">
+              <div class="dice" id="dice">?</div>
+              <button class="rollBtn" id="rollBtn">🎲<br>掷骰子</button>
+            </div>
+            <div class="actionRow">
+              <button class="btn" id="resetBtn">↻ 重开一局</button>
+              <button class="btn blue" id="finishBtn">✓ 我完成了任务</button>
+            </div>
+            <div id="completionPanel" class="completionPanel"></div>
+          </section>
+        </div>
+
+        <aside class="sideStack">
+          <section class="taskCard cream" id="taskCard">
+            <div class="tag">🎁 当前任务卡</div>
+            <h3 id="taskTitle">欢迎来到情侣大富翁</h3>
+            <p id="taskBody">输入你们的昵称，点击掷骰子开始。先到终点的小情侣获胜！</p>
+          </section>
+
+          <section class="panel">
+            <h2>💗 玩家信息 <span id="myRoleBadge" class="myRoleBadge">未选择身份</span></h2>
+            <div class="playerCards" id="players"></div>
+            <button id="openRoleBtn" class="btn dark" style="width:100%;margin-top:10px;">选择/修改我的身份和昵称</button>
+            <p class="hint" style="margin-top:8px;">进入房间后，请两个人分别选择玩家1或玩家2。选择相同身份时会提示换一个。</p>
+          </section>
+
+          <section class="panel">
+            <h2>💌 行动记录</h2>
+            <div id="history"><div class="empty">还没有记录，快掷第一颗骰子吧～</div></div>
+          </section>
+        </aside>
+      </div>
+
+      <footer>
+        <div>🪄 本版：正方形地图 / 逐格跳动 / 落点弹出圆角任务卡 / 文案重新润色</div>
+        <div>⭐ Love Board Game Online Demo</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="landingOverlay" class="landingOverlay">
+    <div class="landingCard">
+      <div class="landingTag">🎁 到达任务格</div>
+      <h3 id="landingTitle">任务标题</h3>
+      <p id="landingDesc">任务描述</p>
+      <button class="btn dark" id="closeLandingBtn">知道啦，开始完成</button>
+    </div>
+  </div>
+
+  <div id="drawOverlay" class="drawOverlay">
+    <div class="drawPanel">
+      <div class="drawTop">
+        <div>
+          <h3 id="drawTitle">抽一张牌</h3>
+          <p id="drawTip">从五张随机牌里选一张，翻开后完成上面的任务。</p>
+        </div>
+        <button id="closeDrawBtn" class="drawClose">×</button>
+      </div>
+      <div id="drawGrid" class="drawGrid"></div>
+      <div id="drawSelected" class="drawSelected"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">提示</div>
+
+  <script type="module">
+    // ===============================
+    // 重要：把 Firebase 给你的配置粘贴到这里
+    // 没粘贴前：可以单机玩，但不能异地同步
+    // ===============================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA5rcTMlGuyI59_ay48KvvxcigUCgNPL5Y",
+      authDomain: "love-board-game.firebaseapp.com",
+      databaseURL: "https://love-board-game-default-rtdb.firebaseio.com/",
+      projectId: "love-board-game",
+      storageBucket: "love-board-game.firebasestorage.app",
+      messagingSenderId: "910789988909",
+      appId: "1:910789988909:web:a73d0487efa0100ae35ea4"
+    };
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      onValue,
+      set,
+      get,
+      update,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.4/firebase-database.js";
+
+    const spaces = [
+      { label: "起点|今日开场", type: "start", x: 13, y: 13, w: 16, h: 10, color: "pink", title: "今日开场", desc: "两个人各说一句今天的心情，再对对方说一句“今天也想和你一起玩”。" },
+      { label: "情侣壁纸|一小时", type: "task", x: 29, y: 13, w: 16, h: 10, color: "blue", title: "一小时情侣壁纸", desc: "双方把手机壁纸换成合照、对方照片或对方指定的图片，至少保留一小时。" },
+      { label: "真心话|抽牌", type: "truthDeck", x: 45, y: 13, w: 16, h: 10, color: "pink", title: "真心话抽牌", desc: "从五张随机真心话里选择一张，翻开后认真回答。" },
+      { label: "深情对视|10秒", type: "sweet", x: 61, y: 13, w: 16, h: 10, color: "yellow", title: "十秒深情对视", desc: "两个人认真看着对方10秒，中途不许转移视线。结束后说一句你刚才最想说的话。" },
+      { label: "大冒险|抽牌", type: "dareDeck", x: 77, y: 13, w: 16, h: 10, color: "purple", title: "大冒险抽牌", desc: "从五张随机大冒险里选择一张，翻开后完成这个小挑战。" },
+      { label: "想一起|做的事", type: "future", x: 88, y: 27, w: 14, h: 11, color: "green", title: "最想一起做的事", desc: "说出一件你最近最想和对方一起做的事，并约定一个大概完成时间。" },
+      { label: "下次约会|小计划", type: "future", x: 88, y: 41, w: 14, h: 11, color: "pink", title: "下次约会计划", desc: "一起决定下次约会的主题、地点或活动。哪怕只是一起散步，也要说清楚想怎么过。" },
+      { label: "撒娇挑战|30秒", type: "sweet", x: 88, y: 55, w: 14, h: 11, color: "yellow", title: "三十秒撒娇挑战", desc: "用撒娇语气和对方说话30秒，可以提一个不过分的小要求，对方要认真回应。" },
+      { label: "真心话|抽牌", type: "truthDeck", x: 88, y: 69, w: 14, h: 11, color: "green", title: "真心话抽牌", desc: "从五张随机真心话里选择一张，翻开后认真回答。" },
+      { label: "额头亲亲|一下", type: "sweet", x: 88, y: 83, w: 14, h: 11, color: "blue", title: "温柔亲亲", desc: "给对方一个额头亲、手背亲或隔空飞吻。异地也可以用语音或视频完成。" },
+      { label: "按摩肩膀|3分钟", type: "task", x: 57, y: 88, w: 16, h: 10, color: "purple", title: "三分钟放松时间", desc: "给对方按摩肩膀3分钟。异地时可以改成：认真哄对方放松3分钟。" },
+      { label: "大冒险|抽牌", type: "dareDeck", x: 41, y: 88, w: 16, h: 10, color: "coral", title: "大冒险抽牌", desc: "从五张随机大冒险里选择一张，翻开后完成这个小挑战。" },
+      { label: "一句|小情话", type: "sweet", x: 25, y: 88, w: 16, h: 10, color: "green", title: "写一句小情话", desc: "给对方写一句专属小情话，可以发在聊天框里，也可以当面念出来。" },
+      { label: "专属歌曲|一起唱", type: "memory", x: 11, y: 78, w: 14, h: 11, color: "yellow", title: "一起唱一首歌", desc: "选一首你们都熟悉的歌，一起唱一句。唱得好不好不重要，重点是一起完成。" },
+      { label: "童年趣事|分享", type: "memory", x: 11, y: 64, w: 14, h: 11, color: "coral", title: "分享童年趣事", desc: "讲一件小时候发生的有趣事情，让对方多认识一点以前的你。" },
+      { label: "第一次|约会", type: "memory", x: 11, y: 50, w: 14, h: 11, color: "purple", title: "回忆第一次约会", desc: "一起回忆第一次约会的场景，说说当时最紧张、最开心或最难忘的细节。" },
+      { label: "温暖拥抱|一下", type: "sweet", x: 11, y: 36, w: 14, h: 11, color: "blue", title: "给对方一个拥抱", desc: "给对方一个认真拥抱。异地时就发一句：我现在很想抱抱你，并说出原因。" },
+      { label: "说出TA|3个优点", type: "sweet", x: 11, y: 22, w: 14, h: 11, color: "green", title: "夸夸对方三个优点", desc: "说出对方身上你最喜欢的三个优点，每个优点都要配一个具体例子。" },
+      { label: "真心话|抽牌", type: "truthDeck", x: 29, y: 31, w: 16, h: 10, color: "pink", title: "真心话抽牌", desc: "从五张随机真心话里选择一张，翻开后认真回答。" },
+      { label: "大冒险|抽牌", type: "dareDeck", x: 45, y: 31, w: 16, h: 10, color: "blue", title: "大冒险抽牌", desc: "从五张随机大冒险里选择一张，翻开后完成这个小挑战。" },
+      { label: "默契暗号|约定", type: "test", x: 61, y: 31, w: 16, h: 10, color: "cream", title: "约定专属暗号", desc: "一起约定一个只有你们懂的暗号。以后看到这个暗号，就代表“我想你了”。" },
+      { label: "奖励卡|小愿望", type: "reward", x: 75, y: 42, w: 16, h: 11, color: "yellow", title: "奖励一个小愿望", desc: "你可以向对方许一个不过分的小愿望，比如一句夸夸、一杯奶茶、一次陪伴。" },
+      { label: "第一次|见面", type: "memory", x: 75, y: 58, w: 16, h: 11, color: "purple", title: "回忆第一次见面", desc: "说说第一次见到对方时，你对TA的第一印象。可以认真，也可以可爱吐槽。" },
+      { label: "大冒险|抽牌", type: "dareDeck", x: 61, y: 70, w: 16, h: 10, color: "green", title: "大冒险抽牌", desc: "从五张随机大冒险里选择一张，翻开后完成这个小挑战。" },
+      { label: "未来计划|一个月", type: "future", x: 45, y: 70, w: 16, h: 10, color: "pink", title: "一个月小计划", desc: "一起定一个未来一个月内能完成的小计划，比如一次约会、一顿饭、一场电影。" },
+      { label: "万能卡|换任务", type: "wild", x: 29, y: 70, w: 16, h: 10, color: "yellow", title: "万能换题卡", desc: "你可以保留这张卡。本局之后遇到不想完成的任务，可以用它换一次任务。" },
+      { label: "三句话|夸TA", type: "sweet", x: 29, y: 51, w: 16, h: 12, color: "purple", title: "三句话夸夸时间", desc: "用三句话夸对方。第一句夸外在，第二句夸性格，第三句夸你们相处的感觉。" },
+      { label: "抱抱休息|一下", type: "sweet", x: 45, y: 51, w: 16, h: 12, color: "green", title: "原地休息抱抱", desc: "本回合不用做复杂任务，只需要抱抱对方一下。异地时，发一个抱抱表情并说晚点补上。" },
+      { label: "真心话|抽牌", type: "truthDeck", x: 61, y: 51, w: 16, h: 12, color: "blue", title: "真心话抽牌", desc: "从五张随机真心话里选择一张，翻开后认真回答。" },
+      { label: "终点|我们的未来", type: "finish", x: 73, y: 88, w: 16, h: 10, color: "pink", title: "抵达终点", desc: "恭喜抵达终点！请给对方一个拥抱或一句认真告白，再截图纪念这局游戏。" }
+    ];
+
+    const truthDeck = [
+      { title: "今日心动", body: "说一个今天或最近让你觉得对方很可爱的瞬间。" },
+      { title: "安全感按钮", body: "说一件对方做了会让你很有安全感的小事。" },
+      { title: "小小愿望", body: "说一个你最近希望对方陪你完成的小愿望。" },
+      { title: "最喜欢的称呼", body: "你最喜欢对方怎么叫你？认真说一个。" },
+      { title: "下次约会", body: "如果下次见面只安排半天，你最想一起做什么？" },
+      { title: "被哄方式", body: "你不开心时，希望对方怎么哄你最有用？" },
+      { title: "专属习惯", body: "说一个你很喜欢的、只有你们之间才有的小习惯。" },
+      { title: "最近小压力", body: "分享一个你最近的小压力，对方只需要认真听完。" },
+      { title: "甜甜记忆", body: "说一件你到现在还会想起来的甜蜜小事。" },
+      { title: "可爱缺点", body: "说一个对方的小缺点，但最后必须用一句夸夸收尾。" },
+      { title: "最想收到", body: "说一个你会很开心收到的小惊喜，不需要贵，真心就行。" },
+      { title: "心情天气", body: "用一种天气形容你现在的心情，并告诉对方原因。" }
+    ];
+
+    const dareDeck = [
+      { title: "可爱语音", body: "给对方发一句十秒以内的可爱语音，内容是“我有一点想你”。" },
+      { title: "抱抱表情", body: "给对方发一个抱抱表情，再补一句你现在想抱TA的理由。" },
+      { title: "三秒比心", body: "对着对方比心三秒。异地就拍一张比心照片发过去。" },
+      { title: "具体夸夸", body: "夸对方一句，必须具体到某个动作、习惯或瞬间。" },
+      { title: "晚安台词", body: "现场编一句今晚专属晚安台词，越自然越好。" },
+      { title: "喝水提醒", body: "温柔提醒对方喝水，并说一句“要照顾好自己”。" },
+      { title: "小歌一句", body: "唱一句你现在想到的歌，跑调也算完成。" },
+      { title: "表情挑战", body: "做一个可爱表情给对方看，异地可以发自拍或表情包代替。" },
+      { title: "夸夸弹幕", body: "连续发三条短夸夸，每条不能超过八个字。" },
+      { title: "拍给TA看", body: "拍一张你现在身边的小东西，告诉对方为什么想给TA看。" },
+      { title: "撒娇一句", body: "用撒娇语气说一句“你最好啦”，不许太敷衍。" },
+      { title: "今日贴贴", body: "发一个贴贴/抱抱/亲亲表情包，选一个最像你现在心情的。" }
+    ];
+
+
+    let state = defaultState();
+    let rolling = false;
+    let app = null;
+    let db = null;
+    let currentRoom = "";
+    let roomRef = null;
+    let roomUnsubscribe = null;
+    let isFirebaseReady = false;
+    let lastAnimationId = "";
+    let suppressRemote = false;
+    let finalizingTask = false;
+    let roleModalShownForRoom = false;
+    const deviceId = getOrCreateDeviceId();
+
+    const board = document.getElementById("board");
+    const playersBox = document.getElementById("players");
+    const turnText = document.getElementById("turnText");
+    const diceEl = document.getElementById("dice");
+    const rollBtn = document.getElementById("rollBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const finishBtn = document.getElementById("finishBtn");
+    const completionPanel = document.getElementById("completionPanel");
+    const taskCard = document.getElementById("taskCard");
+    const taskTitle = document.getElementById("taskTitle");
+    const taskBody = document.getElementById("taskBody");
+    const historyBox = document.getElementById("history");
+    const accessGate = document.getElementById("accessGate");
+    const accessRoomInput = document.getElementById("accessRoomInput");
+    const accessPasswordInput = document.getElementById("accessPasswordInput");
+    const accessEnterBtn = document.getElementById("accessEnterBtn");
+    const accessHint = document.getElementById("accessHint");
+    const accessIntro = document.getElementById("accessIntro");
+    const roomInput = document.getElementById("roomInput");
+    const roomPasswordInput = document.getElementById("roomPasswordInput");
+    const joinBtn = document.getElementById("joinBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const syncStatus = document.getElementById("syncStatus");
+    const roomHint = document.getElementById("roomHint");
+    const openRoleBtn = document.getElementById("openRoleBtn");
+    const myRoleBadge = document.getElementById("myRoleBadge");
+    const roleOverlay = document.getElementById("roleOverlay");
+    const closeRoleBtn = document.getElementById("closeRoleBtn");
+    const roleNameInput = document.getElementById("roleNameInput");
+    const roleStatusGrid = document.getElementById("roleStatusGrid");
+    const choosePlayer0Btn = document.getElementById("choosePlayer0Btn");
+    const choosePlayer1Btn = document.getElementById("choosePlayer1Btn");
+    const roleMessage = document.getElementById("roleMessage");
+    const roleConfirmArea = document.getElementById("roleConfirmArea");
+    const roleConfirmText = document.getElementById("roleConfirmText");
+    const confirmRoleBtn = document.getElementById("confirmRoleBtn");
+    const rejectRoleBtn = document.getElementById("rejectRoleBtn");
+    const toast = document.getElementById("toast");
+    const drawOverlay = document.getElementById("drawOverlay");
+    const drawTitle = document.getElementById("drawTitle");
+    const drawTip = document.getElementById("drawTip");
+    const drawGrid = document.getElementById("drawGrid");
+    const drawSelected = document.getElementById("drawSelected");
+    const closeDrawBtn = document.getElementById("closeDrawBtn");
+    const landingOverlay = document.getElementById("landingOverlay");
+    const landingTitle = document.getElementById("landingTitle");
+    const landingDesc = document.getElementById("landingDesc");
+    const closeLandingBtn = document.getElementById("closeLandingBtn");
+
+    function defaultState(){
+      const first = spaces?.[0] || {title:"欢迎来到情侣大富翁", desc:"输入你们的昵称，点击掷骰子开始。"};
+      return {
+        players: [{ name:"玩家1", position:0 }, { name:"玩家2", position:0 }],
+        turn: 0,
+        dice: "?",
+        card: {
+          title: "欢迎来到情侣大富翁",
+          body: "输入你们的昵称，点击掷骰子开始。先到终点的小情侣获胜！",
+          type: "start"
+        },
+        history: [],
+        seats: { player0: null, player1: null },
+        roleSetup: { drafts: {}, confirmations: {}, finalized: false },
+        taskCompletion: { active: false, taskId: null, playerIndex: null, confirmations: {} },
+        cardDraw: { active: false, mode: null, cards: [], selectedIndex: null, selectedCard: null, playerIndex: null },
+        completedCount: 0,
+        animation: null,
+        updatedAt: Date.now()
+      };
+    }
+
+    function getOrCreateDeviceId(){
+      const key = "love_board_game_device_id";
+      let id = localStorage.getItem(key);
+      if(!id){
+        id = "dev_" + Date.now() + "_" + Math.random().toString(16).slice(2);
+        localStorage.setItem(key, id);
+      }
+      return id;
+    }
+
+    function seatKeyForRole(role){
+      return role === 0 ? "player0" : "player1";
+    }
+
+    function getRoleSetup(){
+      return state.roleSetup || { drafts:{}, confirmations:{}, finalized:false };
+    }
+
+    function getDrafts(){
+      return getRoleSetup().drafts || {};
+    }
+
+    function getMyDraft(){
+      return getDrafts()[deviceId] || null;
+    }
+
+    function getOtherDrafts(){
+      return Object.entries(getDrafts()).filter(([id]) => id !== deviceId);
+    }
+
+    function getConfirmedDeviceIds(){
+      const setup = getRoleSetup();
+      return Object.keys(setup.confirmations || {}).filter(id => setup.confirmations[id]);
+    }
+
+    function getMyRole(){
+      const seats = state.seats || {};
+      if(seats.player0 && seats.player0.deviceId === deviceId) return 0;
+      if(seats.player1 && seats.player1.deviceId === deviceId) return 1;
+      return null;
+    }
+
+    function seatLabel(role){
+      return role === 0 ? "玩家1" : "玩家2";
+    }
+
+    function roleClass(role){
+      return role === 0 ? "pink" : "blue";
+    }
+
+    function roleKey(role){
+      return role === 0 ? "player0" : "player1";
+    }
+
+    function getTaskCompletion(){
+      return state.taskCompletion || { active:false, taskId:null, playerIndex:null, confirmations:{} };
+    }
+
+    function isTaskActive(){
+      return !!getTaskCompletion().active;
+    }
+
+    function getCardDraw(){
+      return state.cardDraw || { active:false, mode:null, cards:[], selectedIndex:null, selectedCard:null, playerIndex:null };
+    }
+
+    function isCardDrawActive(){
+      return !!getCardDraw().active;
+    }
+
+    function drawModeFromType(type){
+      if(type === "truthDeck") return "truth";
+      if(type === "dareDeck") return "dare";
+      return null;
+    }
+
+    function drawModeLabel(mode){
+      return mode === "truth" ? "真心话" : "大冒险";
+    }
+
+    function randomDrawCards(mode){
+      const source = mode === "truth" ? truthDeck : dareDeck;
+      return [...source]
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 5)
+        .map((card, index) => ({ ...card, id: `${mode}_${Date.now()}_${index}_${Math.random().toString(16).slice(2)}` }));
+    }
+
+    function isMyCompletionConfirmed(){
+      const myRole = getMyRole();
+      if(myRole === null) return false;
+      const confirmations = getTaskCompletion().confirmations || {};
+      return !!confirmations[roleKey(myRole)];
+    }
+
+    function areBothTaskConfirmationsDone(){
+      const confirmations = getTaskCompletion().confirmations || {};
+      return !!confirmations.player0 && !!confirmations.player1;
+    }
+
+    function isConfigFilled(){
+      return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_") &&
+             firebaseConfig.databaseURL && !firebaseConfig.databaseURL.includes("PASTE_");
+    }
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 1800);
+    }
+
+    function randomRoom(){
+      return "LOVE" + Math.floor(1000 + Math.random()*9000);
+    }
+
+    function sanitizeRoomId(roomId){
+      return (roomId || "").trim().replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24);
+    }
+
+    async function hashPassword(password){
+      const text = String(password || "");
+      try{
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }catch(e){
+        return "fallback_" + btoa(unescape(encodeURIComponent(text)));
+      }
+    }
+
+    function getDeviceCount(devices){
+      return Object.keys(devices || {}).length;
+    }
+
+    function deviceLabel(){
+      const ua = navigator.userAgent || "";
+      if(/iPhone|iPad|iPod/i.test(ua)) return "iPhone/iPad";
+      if(/Android/i.test(ua)) return "Android";
+      if(/Windows/i.test(ua)) return "Windows";
+      if(/Macintosh|Mac OS/i.test(ua)) return "Mac";
+      return "未知设备";
+    }
+
+    function randomToken(length=28){
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+      let out = "";
+      const array = new Uint32Array(length);
+      crypto.getRandomValues(array);
+      for(let i=0;i<length;i++){
+        out += chars[array[i] % chars.length];
+      }
+      return out;
+    }
+
+    function unlockGameUI(){
+      document.body.classList.remove("gate-locked");
+      accessGate.style.display = "none";
+    }
+
+    function lockGameUI(){
+      document.body.classList.add("gate-locked");
+      accessGate.style.display = "flex";
+    }
+
+    function getInviteTokenFromUrl(){
+      return new URLSearchParams(location.search).get("invite") || "";
+    }
+
+    function getRoomFromUrl(){
+      return new URLSearchParams(location.search).get("room") || "";
+    }
+
+    function createTiles(){
+      spaces.forEach((s, i)=>{
+        const div = document.createElement("div");
+        div.className = `tile ${s.color}`;
+        div.id = `tile${i}`;
+        div.textContent = s.label.replaceAll("|", "\n");
+        div.style.left = s.x + "%";
+        div.style.top = s.y + "%";
+        div.style.width = s.w + "%";
+        div.style.height = s.h + "%";
+        board.insertBefore(div, document.getElementById("piece0"));
+      });
+    }
+
+    function renderPlayers(){
+      playersBox.innerHTML = "";
+      state.players.forEach((p, i)=>{
+        const card = document.createElement("div");
+        card.className = `playerCard ${i===0 ? "pink" : "blue"}`;
+        card.innerHTML = `<small>玩家 ${i+1}</small><div class="playerRow"><span>${p.name || "玩家"+(i+1)}</span><span>第 ${p.position+1} 格</span></div>`;
+        playersBox.appendChild(card);
+      });
+    }
+
+    function updatePieces(){
+      spaces.forEach((_, i)=>{
+        const tile = document.getElementById(`tile${i}`);
+        tile.classList.toggle("active", state.players.some(p=>p.position===i));
+      });
+
+      state.players.forEach((p, i)=>{
+        movePieceTo(i, p.position);
+        const piece = document.getElementById(`piece${i}`);
+        piece.textContent = (p.name || (i===0?"A":"B")).trim().slice(0,1);
+      });
+    }
+
+    function movePieceTo(playerIndex, position){
+      const s = spaces[position] || spaces[0];
+      const piece = document.getElementById(`piece${playerIndex}`);
+      if(!piece) return;
+      piece.style.left = `calc(${s.x}% ${playerIndex===0 ? "- 12px" : "+ 12px"})`;
+      piece.style.top = s.y + "%";
+    }
+
+    function pulseTile(index){
+      const tile = document.getElementById(`tile${index}`);
+      if(!tile) return;
+      tile.classList.remove("stepActive");
+      void tile.offsetWidth;
+      tile.classList.add("stepActive");
+    }
+
+    function getCurrentRoleName(){
+      return state.players[state.turn]?.name || "玩家" + (state.turn + 1);
+    }
+
+    function canCurrentDeviceAct(){
+      const myRole = getMyRole();
+      return myRole !== null && myRole === state.turn && !isTaskActive() && !isCardDrawActive();
+    }
+
+    function guardMyTurn(actionName = "操作"){
+      const myRole = getMyRole();
+      if(myRole === null){
+        showToast("先完成玩家身份确认哦");
+        showRoleModal();
+        return false;
+      }
+      if(isCardDrawActive()){
+        showToast("先抽出这回合的牌哦");
+        updateDrawUI();
+        return false;
+      }
+      if(isTaskActive()){
+        showToast("当前任务还没完成，需要双方都确认后才能继续哦");
+        return false;
+      }
+      if(myRole !== state.turn){
+        showToast(`现在轮到 ${getCurrentRoleName()}，等对方操作哦`);
+        return false;
+      }
+      return true;
+    }
+
+    function updateTurn(){
+      const currentName = getCurrentRoleName();
+      const myRole = getMyRole();
+      const task = getTaskCompletion();
+      if(isCardDrawActive()){
+        const draw = getCardDraw();
+        const ownerName = state.players[draw.playerIndex]?.name || `玩家${Number(draw.playerIndex) + 1}`;
+        turnText.textContent = `抽牌中：${ownerName}｜等待抽出任务`;
+      }else if(task.active){
+        const ownerName = state.players[task.playerIndex]?.name || `玩家${task.playerIndex + 1}`;
+        turnText.textContent = `任务进行中：${ownerName}｜等待双方确认完成`;
+      }else if(myRole === null){
+        turnText.textContent = `当前轮到：${currentName}｜请先选择身份`;
+      }else if(myRole === state.turn){
+        turnText.textContent = `当前轮到：${currentName}｜该你操作啦`;
+      }else{
+        turnText.textContent = `当前轮到：${currentName}｜等待对方操作`;
+      }
+    }
+
+    function updateHistory(){
+      const history = state.history || [];
+      if(!history.length){
+        historyBox.innerHTML = `<div class="empty">还没有记录，快掷第一颗骰子吧～</div>`;
+        return;
+      }
+      historyBox.innerHTML = history.map(x=>`<div class="log">${escapeHtml(x)}</div>`).join("");
+    }
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+      }[s]));
+    }
+
+    function setTaskUI(){
+      const card = state.card || defaultState().card;
+      const colorMap = {
+        truth:"pink", truthDeck:"pink", dareDeck:"blue", task:"blue", reward:"yellow", punish:"purple", future:"green",
+        sweet:"cream", memory:"purple", wild:"yellow", test:"cream", finish:"pink", start:"cream"
+      };
+      taskCard.className = `taskCard ${colorMap[card.type] || "cream"}`;
+      taskTitle.textContent = card.title;
+      taskBody.textContent = card.body;
+    }
+
+    function showLandingCard(card){
+      landingTitle.textContent = card.title;
+      landingDesc.textContent = card.body;
+      landingOverlay.classList.add("show");
+    }
+
+    function hideLandingCard(){
+      landingOverlay.classList.remove("show");
+    }
+
+    function hideDrawOverlay(){
+      const draw = getCardDraw();
+      if(draw.active && draw.selectedIndex !== null && draw.selectedCard){
+        const myRole = getMyRole();
+        if(myRole === Number(draw.playerIndex)){
+          showToast("先点“确定，开始完成任务”哦");
+          return;
+        }
+      }
+      drawOverlay.classList.remove("show");
+    }
+
+    function updateDrawUI(){
+      const draw = getCardDraw();
+      if(!draw.active){
+        drawOverlay.classList.remove("show");
+        drawGrid.innerHTML = "";
+        drawSelected.classList.remove("show");
+        drawSelected.innerHTML = "";
+        return;
+      }
+
+      const modeLabel = drawModeLabel(draw.mode);
+      const myRole = getMyRole();
+      const ownerIndex = Number(draw.playerIndex);
+      const ownerName = state.players[ownerIndex]?.name || `玩家${ownerIndex + 1}`;
+      const canPick = myRole === ownerIndex && draw.selectedIndex === null;
+
+      drawTitle.textContent = `${modeLabel}抽牌`;
+      drawTip.textContent = canPick
+        ? "从五张随机牌里选一张。翻开后，其他牌会消失。"
+        : (draw.selectedIndex === null ? `等待 ${ownerName} 选择一张牌。` : "已抽出本回合任务，准备开始完成。");
+
+      drawOverlay.classList.add("show");
+
+      if(draw.selectedIndex !== null && draw.selectedCard){
+        drawGrid.innerHTML = "";
+        drawSelected.classList.add("show");
+        const ownerCanConfirm = myRole === ownerIndex;
+        drawSelected.innerHTML = `
+          <div class="drawSelectedTag">${modeLabel} · 已翻开</div>
+          <h4>${escapeHtml(draw.selectedCard.title)}</h4>
+          <p>${escapeHtml(draw.selectedCard.body)}</p>
+          <button id="confirmDrawCardBtn" class="drawConfirmBtn" ${ownerCanConfirm ? "" : "disabled"}>
+            ${ownerCanConfirm ? "确定，开始完成任务" : `等待 ${escapeHtml(ownerName)} 确认`}
+          </button>
+        `;
+        const btn = document.getElementById("confirmDrawCardBtn");
+        if(btn && ownerCanConfirm){
+          btn.addEventListener("click", confirmDrawCard);
+        }
+        return;
+      }
+
+      drawSelected.classList.remove("show");
+      drawSelected.innerHTML = "";
+      drawGrid.innerHTML = (draw.cards || []).map((card, index) => `
+        <button class="drawCard" data-index="${index}" ${canPick ? "" : "disabled"}>
+          <span class="backTitle">选择这张</span>
+          <span class="backTip">${modeLabel}牌</span>
+        </button>
+      `).join("");
+
+      drawGrid.querySelectorAll(".drawCard").forEach(btn => {
+        btn.addEventListener("click", () => selectDrawCard(Number(btn.dataset.index)));
+      });
+    }
+
+    async function selectDrawCard(index){
+      const draw = getCardDraw();
+      const myRole = getMyRole();
+      if(!draw.active || draw.selectedIndex !== null) return;
+      if(myRole !== Number(draw.playerIndex)){
+        showToast("等待当前玩家抽牌哦");
+        return;
+      }
+
+      const selected = (draw.cards || [])[index];
+      if(!selected) return;
+
+      const ownerIndex = Number(draw.playerIndex);
+      const ownerName = state.players[ownerIndex]?.name || `玩家${ownerIndex + 1}`;
+      const modeLabel = drawModeLabel(draw.mode);
+      const nextCard = {
+        title: `${ownerName} 抽中「${selected.title}」`,
+        body: selected.body,
+        type: draw.mode === "truth" ? "truth" : "task"
+      };
+      const nextTask = {
+        active: true,
+        taskId: "task_" + Date.now() + "_" + Math.random().toString(16).slice(2),
+        playerIndex: ownerIndex,
+        confirmations: {}
+      };
+      const nextDraw = {
+        ...draw,
+        selectedIndex: index,
+        selectedCard: selected
+      };
+      const nextHistory = [
+        `${ownerName} 翻开一张${modeLabel}牌：「${selected.title}」`,
+        ...(state.history || [])
+      ].slice(0, 8);
+
+      state = {
+        ...state,
+        card: nextCard,
+        taskCompletion: nextTask,
+        cardDraw: nextDraw,
+        history: nextHistory,
+        updatedAt: Date.now()
+      };
+      render();
+
+      await saveState({
+        card: nextCard,
+        taskCompletion: nextTask,
+        cardDraw: nextDraw,
+        history: nextHistory
+      });
+
+      // 不再自动 0.9 秒消失；等玩家确认后再进入任务完成流程。
+    }
+
+    async function confirmDrawCard(){
+      const draw = getCardDraw();
+      const myRole = getMyRole();
+      if(!draw.active || draw.selectedIndex === null || !draw.selectedCard) return;
+
+      if(myRole !== Number(draw.playerIndex)){
+        showToast("等待当前玩家确认这张牌哦");
+        return;
+      }
+
+      await saveState({
+        cardDraw: { active: false, mode: null, cards: [], selectedIndex: null, selectedCard: null, playerIndex: null }
+      });
+      hideDrawOverlay();
+      showToast("已确认抽牌任务，开始完成吧");
+    }
+
+    function updateCompletionUI(){
+      if(!completionPanel) return;
+      const task = getTaskCompletion();
+      if(!task.active){
+        completionPanel.classList.remove("show");
+        completionPanel.innerHTML = "";
+        return;
+      }
+
+      const confirmations = task.confirmations || {};
+      const ownerIndex = Number(task.playerIndex);
+      const ownerName = state.players[ownerIndex]?.name || `玩家${ownerIndex + 1}`;
+      const watcherIndex = ownerIndex === 0 ? 1 : 0;
+      const watcherName = state.players[watcherIndex]?.name || `玩家${watcherIndex + 1}`;
+      const myRole = getMyRole();
+
+      const build = (role, label) => {
+        const done = !!confirmations[roleKey(role)];
+        const cls = role === 0 ? "pink" : "blue";
+        const name = state.players[role]?.name || `玩家${role + 1}`;
+        const mine = myRole === role ? "（你）" : "";
+        return `
+          <div class="completionCard ${cls} ${done ? "done" : ""}">
+            <small>${label}</small>
+            <div class="name">${escapeHtml(name)}${mine}</div>
+            <div class="state">${done ? "已确认完成 ✅" : "还未确认"}</div>
+          </div>
+        `;
+      };
+
+      const myDone = myRole !== null ? !!confirmations[roleKey(myRole)] : false;
+      const otherRole = myRole === 0 ? 1 : 0;
+      const otherDone = myRole !== null ? !!confirmations[roleKey(otherRole)] : false;
+
+      completionPanel.classList.add("show");
+      completionPanel.innerHTML = `
+        <div class="completionTitle">
+          当前任务：${escapeHtml(ownerName)} 正在完成。<br>
+          ${myRole === null ? "请先确认身份后再确认任务。" : `你的确认：${myDone ? "已完成" : "未完成"}；对方确认：${otherDone ? "已完成" : "未完成"}`}
+        </div>
+        <div class="completionGrid">
+          ${build(ownerIndex, "做任务的人")}
+          ${build(watcherIndex, "确认/见证的人")}
+        </div>
+      `;
+    }
+
+    function render(){
+      renderPlayers();
+      updateTurn();
+      updatePieces();
+      updateHistory();
+      setTaskUI();
+      diceEl.textContent = state.dice ?? "?";
+      const canAct = canCurrentDeviceAct();
+      const task = getTaskCompletion();
+      const draw = getCardDraw();
+      const myRole = getMyRole();
+      const taskActive = !!task.active;
+      const drawActive = !!draw.active;
+      if(isFinished()){
+        rollBtn.innerHTML = "🎉<br>游戏结束";
+      }else if(rolling){
+        rollBtn.innerHTML = "🎲<br>骰子转转";
+      }else if(drawActive){
+        rollBtn.innerHTML = "抽牌中<br>等待翻牌";
+      }else if(taskActive){
+        rollBtn.innerHTML = "任务进行中<br>双方确认后继续";
+      }else if(canAct){
+        rollBtn.innerHTML = "🎲<br>掷骰子";
+      }else if(myRole === null){
+        rollBtn.innerHTML = "先选身份<br>再掷骰子";
+      }else{
+        rollBtn.innerHTML = "等待对方<br>掷骰子";
+      }
+      rollBtn.disabled = isFinished() || rolling || !canAct;
+
+      if(drawActive){
+        finishBtn.textContent = "先抽一张牌";
+        finishBtn.disabled = true;
+      }else if(taskActive){
+        const ownerIndex = Number(task.playerIndex);
+        const confirmed = isMyCompletionConfirmed();
+        const isOwner = myRole === ownerIndex;
+        finishBtn.textContent = confirmed
+          ? "已确认，等待对方"
+          : (isOwner ? "✓ 我完成了任务" : "✓ TA已完成任务");
+        finishBtn.disabled = rolling || myRole === null || confirmed;
+      }else{
+        finishBtn.textContent = "等待任务开始";
+        finishBtn.disabled = true;
+      }
+
+      updateDrawUI();
+      updateCompletionUI();
+      updateRoleUI();
+    }
+
+    function showRoleModal(){
+      updateRoleUI();
+      const myRole = getMyRole();
+      const draft = getMyDraft();
+      if(myRole !== null){
+        roleNameInput.value = state.players[myRole]?.name || "";
+      }else if(draft){
+        roleNameInput.value = draft.name || "";
+      }else{
+        roleNameInput.value = "";
+      }
+      roleOverlay.classList.add("show");
+      setTimeout(() => {
+        roleOverlay.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    }
+
+    function hideRoleModal(){
+      roleOverlay.classList.remove("show");
+    }
+
+    function updateRoleUI(){
+      if(!roleStatusGrid) return;
+      const seats = state.seats || { player0:null, player1:null };
+      const setup = getRoleSetup();
+      const drafts = getDrafts();
+      const myRole = getMyRole();
+      const myDraft = getMyDraft();
+      const draftEntries = Object.entries(drafts);
+      const finalized = !!setup.finalized || myRole !== null;
+
+      if(finalized && myRole !== null){
+        myRoleBadge.textContent = `我是${seatLabel(myRole)}`;
+        myRoleBadge.style.background = myRole === 0 ? "#ffd8e2" : "#dff1ff";
+      }else if(myDraft){
+        myRoleBadge.textContent = `待确认：${seatLabel(myDraft.role)}`;
+        myRoleBadge.style.background = myDraft.role === 0 ? "#ffd8e2" : "#dff1ff";
+      }else{
+        myRoleBadge.textContent = "未选择身份";
+        myRoleBadge.style.background = "#ffd8e2";
+      }
+
+      const namesByRole = (role) => {
+        const selected = draftEntries
+          .filter(([, d]) => d && Number(d.role) === role)
+          .map(([id, d]) => ({
+            id,
+            name: d.name || "未命名",
+            mine: id === deviceId,
+            confirmed: !!(setup.confirmations || {})[id]
+          }));
+
+        const seat = seats[seatKeyForRole(role)];
+        if(!selected.length && seat){
+          selected.push({
+            id: seat.deviceId,
+            name: state.players[role]?.name || seat.name || seatLabel(role),
+            mine: seat.deviceId === deviceId,
+            confirmed: true
+          });
+        }
+        return selected;
+      };
+
+      const buildSeat = (role) => {
+        const selected = namesByRole(role);
+        const cls = roleClass(role);
+        let nameText = "暂时没人选";
+        let status = "可以选择这个身份";
+        if(selected.length === 1){
+          nameText = selected[0].mine ? `${escapeHtml(selected[0].name)}（你）` : escapeHtml(selected[0].name);
+          status = selected[0].mine ? "你暂时选择了这个身份" : "对方暂时选择了这个身份";
+          if(selected[0].confirmed) status += "，已确认";
+        }else if(selected.length > 1){
+          nameText = selected.map(x => x.mine ? `${escapeHtml(x.name)}（你）` : escapeHtml(x.name)).join("、");
+          status = `有 ${selected.length} 个人都想选${seatLabel(role)}，需要商量一下`;
+        }
+        return `
+          <div class="roleStatusCard ${cls}">
+            <small>${seatLabel(role)}</small>
+            <div class="seatName">${nameText}</div>
+            <div class="seatTip">${status}</div>
+          </div>
+        `;
+      };
+      roleStatusGrid.innerHTML = buildSeat(0) + buildSeat(1);
+
+      [choosePlayer0Btn, choosePlayer1Btn].forEach((btn, role) => {
+        const selected = namesByRole(role);
+        const myPicked = myDraft && Number(myDraft.role) === role;
+        const othersPicked = selected.filter(x => !x.mine).length;
+        btn.classList.toggle("taken", false);
+        btn.classList.toggle("mine", !!myPicked);
+        btn.disabled = finalized && myRole !== null;
+        btn.querySelector(".mini").textContent = myPicked
+          ? "你暂时选择了这个身份"
+          : (othersPicked ? "对方也想选这个，可先选再商量" : (role === 0 ? "粉色棋子 / 先手" : "蓝色棋子 / 后手"));
+      });
+
+      updateRoleMessageAndConfirm();
+    }
+
+    function getDraftStatus(){
+      const setup = getRoleSetup();
+      const drafts = getDrafts();
+      const entries = Object.entries(drafts).filter(([, d]) => d && (d.role === 0 || d.role === 1));
+      const roles = entries.map(([, d]) => Number(d.role));
+      const hasMine = !!drafts[deviceId];
+      const hasTwo = entries.length >= 2;
+      const uniqueRoles = new Set(roles);
+      const conflict = hasTwo && uniqueRoles.size < entries.length;
+      const readyDifferent = hasTwo && uniqueRoles.has(0) && uniqueRoles.has(1) && !conflict;
+      return { entries, hasMine, hasTwo, conflict, readyDifferent, setup };
+    }
+
+    function updateRoleMessageAndConfirm(){
+      const { entries, hasMine, hasTwo, conflict, readyDifferent, setup } = getDraftStatus();
+      const finalized = !!setup.finalized || getMyRole() !== null;
+
+      roleConfirmArea.classList.remove("show");
+      roleMessage.classList.remove("warn");
+      confirmRoleBtn.disabled = false;
+
+      if(finalized){
+        const p0 = state.players[0]?.name || "玩家1";
+        const p1 = state.players[1]?.name || "玩家2";
+        roleMessage.innerHTML = `身份已确认：<b>玩家1是 ${escapeHtml(p0)}</b>，<b>玩家2是 ${escapeHtml(p1)}</b>。可以开始玩啦。`;
+        roleConfirmArea.classList.remove("show");
+        return;
+      }
+
+      if(!hasMine){
+        roleMessage.innerHTML = "请选择你的身份和昵称。你可以先选，之后如果和对方撞了，再商量谁换另一个。";
+        return;
+      }
+
+      if(!hasTwo){
+        roleMessage.innerHTML = "你已经选择好了，正在等待对方选择身份。对方选完后，这里会让你们一起确认。";
+        return;
+      }
+
+      if(conflict){
+        roleMessage.classList.add("warn");
+        const role = entries[0]?.[1]?.role ?? 0;
+        const names = entries.map(([, d]) => escapeHtml(d.name || "未命名")).join("、");
+        roleMessage.innerHTML = `${names} 都选择了 <b>${seatLabel(Number(role))}</b>。你们先商量一下，其中一个人改选另一个身份就可以继续。`;
+        return;
+      }
+
+      if(readyDifferent){
+        const role0 = entries.find(([, d]) => Number(d.role) === 0);
+        const role1 = entries.find(([, d]) => Number(d.role) === 1);
+        const p0 = role0?.[1]?.name || "玩家1";
+        const p1 = role1?.[1]?.name || "玩家2";
+        const confirmations = setup.confirmations || {};
+        const confirmedCount = entries.filter(([id]) => confirmations[id]).length;
+        const myConfirmed = !!confirmations[deviceId];
+
+        roleMessage.innerHTML = myConfirmed
+          ? `你已经确认啦，正在等待对方确认。`
+          : `你们已经选择了不同身份，请确认这套分配。`;
+
+        roleConfirmText.innerHTML = `
+          <b>玩家1：</b>${escapeHtml(p0)}<br>
+          <b>玩家2：</b>${escapeHtml(p1)}<br>
+          当前确认进度：${confirmedCount}/${entries.length}
+        `;
+        confirmRoleBtn.textContent = myConfirmed ? "已确认，等待对方" : "确定，继续玩";
+        confirmRoleBtn.disabled = myConfirmed;
+        roleConfirmArea.classList.add("show");
+      }
+    }
+
+    async function chooseRole(role){
+      const name = roleNameInput.value.trim().slice(0, 12);
+      if(!name){
+        showToast("先输入昵称哦");
+        return;
+      }
+
+      const setup = getRoleSetup();
+      if(setup.finalized && getMyRole() !== null){
+        showToast("身份已经确认啦，如需重选请重开房间");
+        return;
+      }
+
+      const drafts = { ...(setup.drafts || {}) };
+      drafts[deviceId] = {
+        deviceId,
+        name,
+        role,
+        updatedAt: Date.now()
+      };
+
+      const roleSetup = {
+        drafts,
+        confirmations: {},
+        finalized: false
+      };
+
+      // 先本地更新，马上展示；再写入云端，减少“卡一下”的感觉。
+      state = { ...state, roleSetup, updatedAt: Date.now() };
+      render();
+
+      if(roomRef && isFirebaseReady && currentRoom){
+        const updates = {};
+        updates[`roleSetup/drafts/${deviceId}`] = drafts[deviceId];
+        updates["roleSetup/confirmations"] = {};
+        updates["roleSetup/finalized"] = false;
+        updates["updatedAt"] = serverTimestamp();
+        await update(roomRef, updates);
+      }else{
+        await saveState({ roleSetup });
+      }
+
+      const otherSame = Object.entries(drafts).some(([id, d]) => id !== deviceId && Number(d.role) === role);
+      if(otherSame){
+        showToast(`你们都选择了${seatLabel(role)}，商量一下谁换另一个哦`);
+      }else{
+        showToast(`你暂时选择了${seatLabel(role)}`);
+      }
+      showRoleModal();
+    }
+
+    async function confirmRoleSelection(){
+      const { entries, conflict, readyDifferent, setup } = getDraftStatus();
+      if(!readyDifferent || conflict){
+        showToast("你们需要先选择不同的身份哦");
+        return;
+      }
+      const confirmations = { ...(setup.confirmations || {}), [deviceId]: true };
+      const allConfirmed = entries.every(([id]) => confirmations[id]);
+
+      if(!allConfirmed){
+        const roleSetup = {
+          ...(state.roleSetup || {}),
+          drafts: getDrafts(),
+          confirmations,
+          finalized: false
+        };
+        state = { ...state, roleSetup, updatedAt: Date.now() };
+        render();
+
+        if(roomRef && isFirebaseReady && currentRoom){
+          await update(roomRef, {
+            [`roleSetup/confirmations/${deviceId}`]: true,
+            "roleSetup/finalized": false,
+            updatedAt: serverTimestamp()
+          });
+        }else{
+          await saveState({ roleSetup });
+        }
+
+        showToast("你已确认，等待对方确认");
+        showRoleModal();
+        return;
+      }
+
+      const role0 = entries.find(([, d]) => Number(d.role) === 0);
+      const role1 = entries.find(([, d]) => Number(d.role) === 1);
+      const p0 = role0[1];
+      const p1 = role1[1];
+
+      const nextSeats = {
+        player0: { deviceId: p0.deviceId, name: p0.name, joinedAt: Date.now() },
+        player1: { deviceId: p1.deviceId, name: p1.name, joinedAt: Date.now() }
+      };
+      const nextPlayers = state.players.map((p, i) => i === 0 ? { ...p, name: p0.name } : { ...p, name: p1.name });
+      const nextHistory = [
+        `身份确认完成：玩家1是 ${p0.name}，玩家2是 ${p1.name} ✅`,
+        ...(state.history || [])
+      ].slice(0, 8);
+
+      await saveState({
+        seats: nextSeats,
+        players: nextPlayers,
+        roleSetup: {
+          drafts: getDrafts(),
+          confirmations,
+          finalized: true
+        },
+        history: nextHistory
+      });
+
+      hideRoleModal();
+      showToast("身份确认完成，可以开始玩啦");
+    }
+
+    async function rejectRoleSelection(){
+      const setup = getRoleSetup();
+      const confirmations = { ...(setup.confirmations || {}) };
+      delete confirmations[deviceId];
+
+      const roleSetup = {
+        ...(state.roleSetup || {}),
+        drafts: getDrafts(),
+        confirmations,
+        finalized: false
+      };
+      state = { ...state, roleSetup, updatedAt: Date.now() };
+      render();
+
+      if(roomRef && isFirebaseReady && currentRoom){
+        await update(roomRef, {
+          [`roleSetup/confirmations/${deviceId}`]: null,
+          "roleSetup/finalized": false,
+          updatedAt: serverTimestamp()
+        });
+      }else{
+        await saveState({ roleSetup });
+      }
+
+      showToast("可以重新修改身份和昵称");
+      showRoleModal();
+    }
+
+    function maybeShowRoleModalAfterJoin(){
+      if(!currentRoom || roleModalShownForRoom) return;
+      roleModalShownForRoom = true;
+      setTimeout(() => {
+        const setup = getRoleSetup();
+        if(getMyRole() === null || !setup.finalized){
+          showRoleModal();
+        }
+      }, 500);
+    }
+
+    function isFinished(){
+      return state.players.some(p=>p.position >= spaces.length - 1);
+    }
+
+    async function saveRoomPatch(patch){
+      state = { ...state, ...patch, updatedAt: Date.now() };
+      render();
+      if(roomRef && isFirebaseReady){
+        const updates = { updatedAt: serverTimestamp() };
+        Object.entries(patch).forEach(([key, value]) => {
+          updates[key] = value;
+        });
+        await update(roomRef, updates);
+      }
+    }
+
+    async function saveState(extra={}){
+      state = { ...state, ...extra, updatedAt: Date.now() };
+      render();
+      if(roomRef && isFirebaseReady){
+        await set(roomRef, { ...state, updatedAt: serverTimestamp() });
+      }
+    }
+
+
+    function startRoomListener(roomId){
+      if(roomUnsubscribe){
+        try{ roomUnsubscribe(); }catch(e){}
+        roomUnsubscribe = null;
+      }
+
+      roomUnsubscribe = onValue(roomRef, snapshot => {
+        if(suppressRemote) return;
+
+        const data = snapshot.val();
+        if(!data){
+          syncStatus.textContent = "房间不存在";
+          syncStatus.className = "status offline";
+          roomHint.textContent = "这个房间还没有创建。请确认房间号和密码，或重新创建。";
+          return;
+        }
+
+        if(data.access && data.access.disabled){
+          syncStatus.textContent = "房间已关闭";
+          syncStatus.className = "status offline";
+          roomHint.textContent = "这个房间已被管理员关闭。";
+          showToast("房间已关闭");
+          lockGameUI();
+          return;
+        }
+
+        const incoming = normalizeState(data);
+
+        if(incoming.animation && incoming.animation.id && incoming.animation.id !== lastAnimationId){
+          state = { ...incoming, animation:null };
+          syncStatus.textContent = "已联机：" + roomId;
+          syncStatus.className = "status online";
+          roomHint.textContent = "已进入房间。复制邀请链接给TA，对方无需密码。";
+          render();
+          maybeShowRoleModalAfterJoin();
+          maybeFinalizeTaskCompletion();
+          playAnimation(incoming.animation, false);
+          return;
+        }
+
+        state = incoming;
+        syncStatus.textContent = "已联机：" + roomId;
+        syncStatus.className = "status online";
+        roomHint.textContent = "已进入房间。复制邀请链接给TA，对方无需密码。";
+        render();
+        maybeShowRoleModalAfterJoin();
+        maybeFinalizeTaskCompletion();
+      });
+    }
+
+    async function joinRoom(roomId){
+      roomId = sanitizeRoomId(roomId);
+      const password = roomPasswordInput.value.trim();
+
+      if(!roomId){
+        showToast("先输入房间号哦");
+        accessHint.textContent = "请填写房间号。";
+        return;
+      }
+      if(!password){
+        showToast("请输入房间密码");
+        accessHint.textContent = "需要输入房间密码才能进入游戏。";
+        return;
+      }
+
+      currentRoom = "";
+      roomRef = null;
+      roleModalShownForRoom = false;
+      roomInput.value = roomId;
+      accessRoomInput.value = roomId;
+
+      const url = new URL(location.href);
+      url.searchParams.set("room", roomId);
+      url.searchParams.delete("invite");
+      history.replaceState(null, "", url.toString());
+
+      accessHint.textContent = "正在验证房间密码和设备名额。";
+      syncStatus.textContent = "验证中...";
+      syncStatus.className = "status";
+
+      if(!isFirebaseReady){
+        accessHint.textContent = "Firebase 还没连接成功，请稍后再试。";
+        showToast("Firebase 未连接");
+        return;
+      }
+
+      const passwordHash = await hashPassword(password);
+      const targetRef = ref(db, "rooms/" + roomId);
+
+      try{
+        const snap = await get(targetRef);
+
+        if(!snap.exists()){
+          accessHint.textContent = "这个房间还没有创建。请先由卖家在后台生成房间号和密码。";
+          showToast("房间未开通");
+          return;
+        }
+
+        const data = snap.val() || {};
+        const access = data.access || null;
+
+        if(!access || !access.passwordHash){
+          accessHint.textContent = "这个房间没有配置售卖密码，请联系卖家重新生成。";
+          showToast("房间未配置密码");
+          return;
+        }
+
+        if(access.disabled){
+          accessHint.textContent = "这个房间已经被管理员关闭。";
+          showToast("房间已关闭");
+          return;
+        }
+
+        if(access.passwordHash !== passwordHash){
+          accessHint.textContent = "房间密码不正确，请检查后重新输入。";
+          showToast("密码不对哦");
+          return;
+        }
+
+        const devices = access.devices || {};
+        const alreadyBound = !!devices[deviceId];
+        const maxDevices = Number(access.maxDevices || 2);
+        const count = getDeviceCount(devices);
+
+        if(!alreadyBound && count >= maxDevices){
+          accessHint.textContent = `这个房间已经绑定了 ${maxDevices} 台设备，不能再加入啦。`;
+          showToast("房间已满");
+          return;
+        }
+
+        await update(targetRef, {
+          "access/lockedMode": "password-first-then-invite",
+          "access/inviteToken": access.inviteToken || randomToken(),
+          [`access/devices/${deviceId}`]: {
+            deviceId,
+            label: deviceLabel(),
+            firstSeenAt: alreadyBound ? (devices[deviceId].firstSeenAt || Date.now()) : Date.now(),
+            lastSeenAt: Date.now()
+          },
+          updatedAt: serverTimestamp()
+        });
+
+        roomRef = targetRef;
+        currentRoom = roomId;
+        unlockGameUI();
+        startRoomListener(roomId);
+        showToast(alreadyBound ? "欢迎回来，已进入房间" : "验证成功，已进入房间");
+      }catch(e){
+        console.error(e);
+        accessHint.textContent = "验证房间时出错。可以等几秒重试。";
+        showToast("连接失败，稍后再试");
+      }
+    }
+
+    async function joinRoomByInvite(roomId, inviteToken){
+      roomId = sanitizeRoomId(roomId);
+      inviteToken = (inviteToken || "").trim();
+
+      if(!roomId || !inviteToken){
+        accessHint.textContent = "邀请链接不完整，请让对方重新复制邀请链接。";
+        return;
+      }
+
+      accessIntro.textContent = "正在验证邀请链接，请稍等。";
+      accessHint.textContent = "邀请链接验证中，对方已经帮你完成密码验证啦。";
+
+      if(!isFirebaseReady){
+        accessHint.textContent = "Firebase 还没连接成功，请稍后刷新。";
+        return;
+      }
+
+      const targetRef = ref(db, "rooms/" + roomId);
+
+      try{
+        const snap = await get(targetRef);
+        if(!snap.exists()){
+          accessHint.textContent = "这个邀请房间不存在，请检查链接。";
+          showToast("房间不存在");
+          return;
+        }
+
+        const data = snap.val() || {};
+        const access = data.access || {};
+
+        if(access.disabled){
+          accessHint.textContent = "这个房间已经被管理员关闭。";
+          showToast("房间已关闭");
+          return;
+        }
+
+        if(!access.inviteToken || access.inviteToken !== inviteToken){
+          accessHint.textContent = "邀请链接已失效或不正确，请让对方重新复制。";
+          showToast("邀请链接不对");
+          return;
+        }
+
+        const devices = access.devices || {};
+        const alreadyBound = !!devices[deviceId];
+        const maxDevices = Number(access.maxDevices || 2);
+        const count = getDeviceCount(devices);
+
+        if(!alreadyBound && count >= maxDevices){
+          accessHint.textContent = `这个房间已经绑定了 ${maxDevices} 台设备，不能再加入啦。`;
+          showToast("房间已满");
+          return;
+        }
+
+        await update(targetRef, {
+          [`access/devices/${deviceId}`]: {
+            deviceId,
+            label: deviceLabel(),
+            firstSeenAt: alreadyBound ? (devices[deviceId].firstSeenAt || Date.now()) : Date.now(),
+            lastSeenAt: Date.now()
+          },
+          updatedAt: serverTimestamp()
+        });
+
+        roomRef = targetRef;
+        currentRoom = roomId;
+        roomInput.value = roomId;
+        unlockGameUI();
+        startRoomListener(roomId);
+        showToast(alreadyBound ? "欢迎回来，已进入房间" : "已通过邀请链接进入房间");
+      }catch(e){
+        console.error(e);
+        accessHint.textContent = "验证邀请链接时出错，可以刷新后再试。";
+        showToast("邀请验证失败");
+      }
+    }
+
+    async function ensureInviteToken(){
+      if(!roomRef || !currentRoom){
+        showToast("请先进入房间");
+        return "";
+      }
+
+      const current = state.access && state.access.inviteToken;
+      if(current) return current;
+
+      const token = randomToken();
+      await update(roomRef, {
+        "access/inviteToken": token,
+        updatedAt: serverTimestamp()
+      });
+      state.access = { ...(state.access || {}), inviteToken: token };
+      return token;
+    }
+
+    function normalizeState(data){
+      const base = defaultState();
+      return {
+        ...base,
+        ...data,
+        players: Array.isArray(data.players) ? data.players : base.players,
+        history: Array.isArray(data.history) ? data.history : [],
+        seats: data.seats || base.seats,
+        roleSetup: data.roleSetup || base.roleSetup,
+        taskCompletion: data.taskCompletion || base.taskCompletion,
+        cardDraw: data.cardDraw || base.cardDraw,
+        card: data.card || base.card,
+        access: data.access || base.access || null,
+        animation: data.animation || null,
+        turn: Number.isInteger(data.turn) ? data.turn : 0
+      };
+    }
+
+    function buildMovePath(start, steps){
+      const path = [];
+      for(let i=1;i<=steps;i++){
+        path.push(Math.min(start + i, spaces.length - 1));
+      }
+      if(!path.length) path.push(start);
+      return path;
+    }
+
+    function finalStateForRoll(value){
+      const currentIndex = state.turn;
+      const current = state.players[currentIndex];
+      const nextPosition = Math.min(current.position + value, spaces.length - 1);
+      const nextSpace = spaces[nextPosition];
+      const nextPlayers = state.players.map((p, i)=> i===currentIndex ? {...p, position:nextPosition} : p);
+      const drawMode = drawModeFromType(nextSpace.type);
+      const drawActive = !!drawMode;
+      const nextCard = drawActive
+        ? {
+            title: `${current.name || "玩家"+(currentIndex+1)} 抵达「${nextSpace.title}」`,
+            body: `请从五张随机${drawModeLabel(drawMode)}牌里选择一张，翻开后完成对应任务。`,
+            type: nextSpace.type
+          }
+        : {
+            title: `${current.name || "玩家"+(currentIndex+1)} 抵达「${nextSpace.title}」`,
+            body: nextSpace.desc,
+            type: nextSpace.type
+          };
+      const nextHistory = [
+        `${current.name || "玩家"+(currentIndex+1)} 掷出 ${value} 点，走到「${nextSpace.title}」`,
+        ...(state.history || [])
+      ].slice(0, 8);
+      const taskActive = nextPosition < spaces.length - 1 && !drawActive;
+      return {
+        players: nextPlayers,
+        dice: value,
+        card: nextCard,
+        history: nextHistory,
+        turn: currentIndex,
+        taskCompletion: taskActive
+          ? {
+              active: true,
+              taskId: "task_" + Date.now() + "_" + Math.random().toString(16).slice(2),
+              playerIndex: currentIndex,
+              confirmations: {}
+            }
+          : { active: false, taskId: null, playerIndex: null, confirmations: {} },
+        cardDraw: drawActive
+          ? {
+              active: true,
+              mode: drawMode,
+              cards: randomDrawCards(drawMode),
+              selectedIndex: null,
+              selectedCard: null,
+              playerIndex: currentIndex
+            }
+          : { active: false, mode: null, cards: [], selectedIndex: null, selectedCard: null, playerIndex: null },
+        animation: null
+      };
+    }
+
+    function sleep(ms){
+      return new Promise(resolve=>setTimeout(resolve, ms));
+    }
+
+    async function playAnimation(animation, shouldCommit){
+      if(!animation || rolling) return;
+      lastAnimationId = animation.id;
+      rolling = true;
+      hideLandingCard();
+      rollBtn.disabled = true;
+      diceEl.textContent = animation.dice;
+      diceEl.classList.remove("rolling");
+
+      const piece = document.getElementById(`piece${animation.playerIndex}`);
+      const tempPlayers = state.players.map((p,i)=> i===animation.playerIndex ? {...p, position:animation.startPosition} : p);
+      state = { ...state, players: tempPlayers, dice: animation.dice };
+      render();
+
+      for(const pos of animation.path){
+        const interimPlayers = state.players.map((p,i)=> i===animation.playerIndex ? {...p, position:pos} : p);
+        state = { ...state, players: interimPlayers };
+        movePieceTo(animation.playerIndex, pos);
+        pulseTile(pos);
+        if(piece){
+          piece.classList.add("jump");
+          setTimeout(()=>piece.classList.remove("jump"), 180);
+        }
+        renderPlayers();
+        await sleep(360);
+      }
+
+      state = { ...state, ...animation.finalState, animation:null };
+      rolling = false;
+      render();
+      if(animation.finalState.cardDraw && animation.finalState.cardDraw.active){
+        updateDrawUI();
+      }else{
+        showLandingCard(animation.finalState.card);
+      }
+
+      if(shouldCommit){
+        suppressRemote = true;
+        await saveState({ ...animation.finalState, animation:null });
+        suppressRemote = false;
+      }
+    }
+
+    async function roll(){
+      if(rolling || isFinished()) return;
+      if(!guardMyTurn("掷骰子")) return;
+      rolling = true;
+      hideLandingCard();
+      diceEl.classList.add("rolling");
+      rollBtn.innerHTML = "🎲<br>骰子转转";
+      rollBtn.disabled = true;
+
+      let ticks = 0;
+      const timer = setInterval(async ()=>{
+        diceEl.textContent = Math.ceil(Math.random()*6);
+        ticks++;
+        if(ticks >= 8){
+          clearInterval(timer);
+          const value = Math.ceil(Math.random()*6);
+          diceEl.classList.remove("rolling");
+          const currentIndex = state.turn;
+          const current = state.players[currentIndex];
+          const path = buildMovePath(current.position, value);
+          const finalState = finalStateForRoll(value);
+          const animation = {
+            id: "anim_" + Date.now() + "_" + Math.random().toString(16).slice(2),
+            playerIndex: currentIndex,
+            startPosition: current.position,
+            path,
+            dice: value,
+            finalState
+          };
+
+          rolling = false;
+
+          if(roomRef && isFirebaseReady){
+            lastAnimationId = animation.id;
+            await set(roomRef, { ...state, dice:value, animation, updatedAt: serverTimestamp() });
+            await playAnimation(animation, true);
+          }else{
+            await playAnimation(animation, true);
+          }
+        }
+      }, 90);
+    }
+
+    function reset(){
+      const names = state.players.map((p,i)=>p.name || "玩家"+(i+1));
+      const fresh = defaultState();
+      fresh.players = fresh.players.map((p,i)=>({...p, name:names[i]}));
+      fresh.seats = state.seats || fresh.seats;
+      fresh.roleSetup = state.roleSetup || fresh.roleSetup;
+      fresh.taskCompletion = { active: false, taskId: null, playerIndex: null, confirmations: {} };
+      fresh.cardDraw = { active: false, mode: null, cards: [], selectedIndex: null, selectedCard: null, playerIndex: null };
+      saveState(fresh);
+      hideLandingCard();
+      showToast("已重开");
+    }
+
+    async function finalizeTaskCompletion(){
+      const task = getTaskCompletion();
+      if(finalizingTask || !task.active) return;
+
+      const confirmations = task.confirmations || {};
+      if(!confirmations.player0 || !confirmations.player1) return;
+
+      finalizingTask = true;
+
+      const ownerIndex = Number(task.playerIndex);
+      const ownerName = state.players[ownerIndex]?.name || `玩家${ownerIndex + 1}`;
+      const nextTurn = ownerIndex === 0 ? 1 : 0;
+      const nextHistory = [
+        `双方已确认「${ownerName}的任务」完成，轮到 ${state.players[nextTurn]?.name || `玩家${nextTurn + 1}`} 🎲`,
+        ...(state.history || [])
+      ].slice(0, 8);
+
+      const patch = {
+        taskCompletion: { active: false, taskId: null, playerIndex: null, confirmations: {} },
+        turn: nextTurn,
+        history: nextHistory,
+        completedCount: (state.completedCount || 0) + 1
+      };
+
+      state = { ...state, ...patch, updatedAt: Date.now() };
+      render();
+
+      try{
+        if(roomRef && isFirebaseReady){
+          await update(roomRef, { ...patch, updatedAt: serverTimestamp() });
+        }else{
+          await saveState(patch);
+        }
+        showToast("双方都确认完成，进入下一回合");
+      }finally{
+        finalizingTask = false;
+      }
+    }
+
+    function maybeFinalizeTaskCompletion(){
+      const task = getTaskCompletion();
+      if(!task.active || finalizingTask) return;
+      const confirmations = task.confirmations || {};
+      if(confirmations.player0 && confirmations.player1){
+        finalizeTaskCompletion();
+      }
+    }
+
+    async function markFinish(){
+      const myRole = getMyRole();
+      if(myRole === null){
+        showToast("先完成玩家身份确认哦");
+        showRoleModal();
+        return;
+      }
+
+      const task = getTaskCompletion();
+      if(!task.active){
+        showToast("当前没有需要确认的任务哦");
+        return;
+      }
+
+      const myKey = roleKey(myRole);
+      const confirmations = { ...(task.confirmations || {}) };
+
+      if(confirmations[myKey]){
+        showToast("你已经确认过啦，等待对方就好");
+        return;
+      }
+
+      confirmations[myKey] = true;
+      const nextTask = { ...task, confirmations };
+
+      // 先本机立刻确认，按钮马上变成“已确认”，不用等云端返回。
+      state = { ...state, taskCompletion: nextTask, updatedAt: Date.now() };
+      render();
+
+      try{
+        if(roomRef && isFirebaseReady){
+          await update(roomRef, {
+            [`taskCompletion/confirmations/${myKey}`]: true,
+            updatedAt: serverTimestamp()
+          });
+        }else{
+          await saveState({ taskCompletion: nextTask });
+        }
+      }catch(e){
+        console.warn("确认任务完成时同步失败", e);
+        showToast("同步有点慢，但你的确认已先记录在本机");
+      }
+
+      if(confirmations.player0 && confirmations.player1){
+        await finalizeTaskCompletion();
+      }else{
+        showToast("你已确认，等待对方确认");
+      }
+    }
+
+    async function copyTextSafely(text){
+      // 方式1：现代浏览器复制。部分手机内置浏览器会因为权限限制失败。
+      if(navigator.clipboard && window.isSecureContext){
+        try{
+          await navigator.clipboard.writeText(text);
+          return true;
+        }catch(e){
+          console.warn("navigator.clipboard 复制失败，尝试备用方式", e);
+        }
+      }
+
+      // 方式2：备用复制。兼容更多手机浏览器。
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      textarea.style.top = "0";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+
+      let ok = false;
+      try{
+        ok = document.execCommand("copy");
+      }catch(e){
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+
+    async function copyLink(){
+      if(!currentRoom || !roomRef){
+        showToast("先进入房间后再复制邀请链接");
+        return;
+      }
+
+      const token = await ensureInviteToken();
+      if(!token) return;
+
+      const url = new URL(location.href);
+      url.searchParams.set("room", currentRoom);
+      url.searchParams.set("invite", token);
+      const inviteLink = url.toString();
+
+      const originalText = copyBtn.textContent;
+      copyBtn.textContent = "复制中...";
+      copyBtn.disabled = true;
+
+      const copied = await copyTextSafely(inviteLink);
+
+      copyBtn.textContent = originalText;
+      copyBtn.disabled = false;
+
+      if(copied){
+        roomHint.innerHTML = `邀请链接已复制。请提醒对方复制到手机浏览器打开；打开后无需输入密码，会直接进入房间：<b>${currentRoom}</b>`;
+        showToast("邀请链接已复制");
+      }else{
+        roomHint.innerHTML = `手机浏览器不允许自动复制。请长按复制这段邀请链接：<br><span style="word-break:break-all;color:#6a3f49;background:#fff4c4;border:2px solid #d9a0ad;border-radius:12px;padding:8px;display:inline-block;margin-top:6px;">${inviteLink}</span>`;
+        showToast("请长按下方链接手动复制");
+      }
+    }
+
+    function initFirebase(){
+      if(!isConfigFilled()){
+        syncStatus.textContent = "未配置联机";
+        syncStatus.className = "status offline";
+        roomHint.textContent = "当前是单机试玩版。把 Firebase 配置填进代码后，就能异地联机同步。";
+        return;
+      }
+      try{
+        app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        isFirebaseReady = true;
+        syncStatus.textContent = "可联机";
+        syncStatus.className = "status online";
+        roomHint.textContent = "输入房间号并复制邀请链接，对方打开同一个链接就能一起玩。";
+      }catch(e){
+        console.error(e);
+        syncStatus.textContent = "配置错误";
+        syncStatus.className = "status offline";
+        roomHint.textContent = "Firebase 配置可能有误。检查 apiKey 和 databaseURL 是否完整。";
+      }
+    }
+
+    createTiles();
+    initFirebase();
+    render();
+
+    const urlRoom = sanitizeRoomId(getRoomFromUrl());
+    const inviteToken = getInviteTokenFromUrl();
+    if(urlRoom){
+      roomInput.value = urlRoom;
+      accessRoomInput.value = urlRoom;
+      if(inviteToken){
+        joinRoomByInvite(urlRoom, inviteToken);
+      }else{
+        accessHint.textContent = "已识别房间号。请输入房间密码后进入游戏。建议在手机浏览器打开；进入后可以复制邀请链接给另一位玩家，对方无需密码。";
+      }
+    }else{
+      const newRoom = randomRoom();
+      roomInput.value = newRoom;
+      accessRoomInput.value = newRoom;
+    }
+
+    accessEnterBtn.addEventListener("click", ()=>{
+      roomPasswordInput.value = accessPasswordInput.value.trim();
+      joinRoom(accessRoomInput.value);
+    });
+    accessPasswordInput.addEventListener("keydown", e => {
+      if(e.key === "Enter"){
+        roomPasswordInput.value = accessPasswordInput.value.trim();
+        joinRoom(accessRoomInput.value);
+      }
+    });
+    joinBtn.addEventListener("click", ()=>{
+      accessRoomInput.value = currentRoom || roomInput.value || "";
+      accessPasswordInput.value = "";
+      accessHint.textContent = "请输入房间号和密码，重新验证进入。";
+      lockGameUI();
+    });
+    copyBtn.addEventListener("click", copyLink);
+    rollBtn.addEventListener("click", roll);
+    resetBtn.addEventListener("click", reset);
+    finishBtn.addEventListener("click", markFinish);
+    openRoleBtn.addEventListener("click", showRoleModal);
+    closeRoleBtn.addEventListener("click", hideRoleModal);
+    choosePlayer0Btn.addEventListener("click", () => chooseRole(0));
+    choosePlayer1Btn.addEventListener("click", () => chooseRole(1));
+    confirmRoleBtn.addEventListener("click", confirmRoleSelection);
+    rejectRoleBtn.addEventListener("click", rejectRoleSelection);
+    closeDrawBtn.addEventListener("click", hideDrawOverlay);
+    closeLandingBtn.addEventListener("click", hideLandingCard);
+    landingOverlay.addEventListener("click", (e)=>{
+      if(e.target === landingOverlay) hideLandingCard();
+    });
+    roleOverlay.addEventListener("click", (e)=>{
+      if(e.target === roleOverlay) hideRoleModal();
+    });
+  </script>
+</body>
+</html>

@@ -1103,7 +1103,7 @@
     <div class="accessCard">
       <div class="accessBadge">🔐 专属房间验证</div>
       <h1>情侣大富翁</h1>
-      <p id="accessIntro">请输入房间号和密码进入游戏。建议复制链接到手机浏览器打开；进入后可复制专属邀请链接给另一半，对方打开后无需再次输入密码。</p>
+      <p id="accessIntro">请输入房间号和密码进入游戏。建议复制链接到手机浏览器打开；如果页面一直加载或打不开，说明有些手机自带浏览器可能无法打开，请直接用夸克浏览器打开。进入后可复制专属邀请链接给另一半，对方打开后无需再次输入密码。</p>
       <div class="accessForm">
         <input id="accessRoomInput" placeholder="房间号，例如 LOVE5208" />
         <input id="accessPasswordInput" placeholder="房间密码" type="password" autocomplete="off" />
@@ -1111,7 +1111,7 @@
       <div class="accessActions">
         <button id="accessEnterBtn" class="btn dark">验证并进入游戏</button>
       </div>
-      <div id="accessHint" class="accessHint">购买后会收到房间号和密码。请先把游戏入口复制到手机浏览器打开，由其中一人验证进入，再复制邀请链接给另一位玩家。</div>
+      <div id="accessHint" class="accessHint">购买后会收到房间号和密码。请先把游戏入口复制到手机浏览器打开；如果页面一直加载或打不开，说明有些手机自带浏览器可能无法打开，请直接下载/使用夸克浏览器打开。由其中一人验证进入后，再复制邀请链接给另一位玩家。</div>
     </div>
   </div>
 
@@ -1135,7 +1135,7 @@
           <button id="copyBtn" class="btn blue">复制邀请链接给TA</button>
           <button id="joinBtn" class="btn dark">切换房间</button>
         </div>
-        <p class="hint" id="roomHint">你已进入房间。复制邀请链接发给另一半，提醒TA把链接复制到手机浏览器打开；对方无需输入密码，同一房间最多绑定两台设备。</p>
+        <p class="hint" id="roomHint">你已进入房间。复制邀请链接发给另一半，提醒TA把链接复制到手机浏览器打开；如果打不开或一直加载，说明有些手机自带浏览器可能无法打开，请直接用夸克浏览器打开。对方无需输入密码，同一房间最多绑定两台设备。</p>
       </section>
 
 
@@ -2934,7 +2934,7 @@
       copyBtn.disabled = false;
 
       if(copied){
-        roomHint.innerHTML = `邀请链接已复制。请提醒对方复制到手机浏览器打开；打开后无需输入密码，会直接进入房间：<b>${currentRoom}</b>`;
+        roomHint.innerHTML = `邀请链接已复制。请提醒对方复制到手机浏览器打开；如果页面一直加载或打不开，说明有些手机自带浏览器可能无法打开，请直接用夸克浏览器打开。打开后无需输入密码，会直接进入房间：<b>${currentRoom}</b>`;
         showToast("邀请链接已复制");
       }else{
         roomHint.innerHTML = `手机浏览器不允许自动复制。请长按复制这段邀请链接：<br><span style="word-break:break-all;color:#6a3f49;background:#fff4c4;border:2px solid #d9a0ad;border-radius:12px;padding:8px;display:inline-block;margin-top:6px;">${inviteLink}</span>`;
@@ -2976,7 +2976,7 @@
       if(inviteToken){
         joinRoomByInvite(urlRoom, inviteToken);
       }else{
-        accessHint.textContent = "已识别房间号。请输入房间密码后进入游戏。建议在手机浏览器打开；进入后可以复制邀请链接给另一位玩家，对方无需密码。";
+        accessHint.textContent = "已识别房间号。请输入房间密码后进入游戏。建议在手机浏览器打开；如果页面一直加载或打不开，说明有些手机自带浏览器可能无法打开，请直接用夸克浏览器打开。进入后可以复制邀请链接给另一位玩家，对方无需密码。";
       }
     }else{
       const newRoom = randomRoom();

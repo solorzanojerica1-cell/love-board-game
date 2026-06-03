@@ -90,6 +90,30 @@
     body.gate-locked .app{
       display:none;
     }
+    .pwaTip{
+      margin-top:10px;
+      border:2px solid #d9a0ad;
+      background:#fff;
+      border-radius:18px;
+      padding:10px 12px;
+      color:#744653;
+      font-size:12px;
+      font-weight:900;
+      line-height:1.6;
+      text-align:left;
+    }
+    .installBtn{
+      margin-top:8px;
+      width:100%;
+      border:2px solid var(--line);
+      border-radius:16px;
+      background:#ffd8e2;
+      color:#744653;
+      padding:9px 12px;
+      font-size:13px;
+      font-weight:950;
+      box-shadow:0 4px 0 rgba(184,118,134,.14);
+    }
     .accessGate{
       min-height:100vh;
       display:flex;
@@ -1097,6 +1121,13 @@
       .roleChoice .mini{font-size:10px}
     }
   </style>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#fff5f7" />
+  <meta name="application-name" content="情侣大富翁" />
+  <meta name="apple-mobile-web-app-title" content="情侣大富翁" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
 </head>
 <body class="gate-locked">
   <div id="accessGate" class="accessGate">
@@ -1112,6 +1143,11 @@
         <button id="accessEnterBtn" class="btn dark">验证并进入游戏</button>
       </div>
       <div id="accessHint" class="accessHint">购买后会收到房间号和密码。请先把游戏入口复制到手机浏览器打开；如果页面一直加载或打不开，说明有些手机自带浏览器可能无法打开，请直接下载/使用夸克浏览器打开。由其中一人验证进入后，再复制邀请链接给另一位玩家。</div>
+      <div class="pwaTip">
+        小提示：打开成功后，可以在浏览器菜单里选择“添加到桌面 / 添加到主屏幕”，下次就能像 App 一样从桌面打开。
+        <button id="installAppBtn" class="installBtn" style="display:none">添加到桌面</button>
+      </div>
+
     </div>
   </div>
 
@@ -2967,6 +3003,39 @@
     createTiles();
     initFirebase();
     render();
+
+
+    let deferredInstallPrompt = null;
+
+    if("serviceWorker" in navigator){
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(err => {
+          console.warn("Service Worker 注册失败", err);
+        });
+      });
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      const installBtn = document.getElementById("installAppBtn");
+      if(installBtn) installBtn.style.display = "block";
+    });
+
+    const installBtn = document.getElementById("installAppBtn");
+    if(installBtn){
+      installBtn.addEventListener("click", async () => {
+        if(!deferredInstallPrompt){
+          showToast("请在浏览器菜单里选择“添加到桌面/主屏幕”");
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        installBtn.style.display = "none";
+      });
+    }
+
 
     const urlRoom = sanitizeRoomId(getRoomFromUrl());
     const inviteToken = getInviteTokenFromUrl();
